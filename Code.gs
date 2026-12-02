@@ -55,8 +55,15 @@ const CONFIG = {
  */
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'ping') {
-    return ContentService.createTextOutput(JSON.stringify({ success: true, message: 'Nirman Finance API online' }))
-      .setMimeType(ContentService.MimeType.JSON);
+    let bound = false;
+    try { bound = Boolean(getDB()); } catch (err) { bound = false; }
+    return ContentService.createTextOutput(JSON.stringify({
+      success: true,
+      message: 'Nirman Finance API online',
+      apiVersion: '2.1.0',
+      spreadsheetBound: bound,
+      timestamp: new Date().toISOString()
+    })).setMimeType(ContentService.MimeType.JSON);
   }
   return HtmlService.createTemplateFromFile('Index')
     .evaluate()

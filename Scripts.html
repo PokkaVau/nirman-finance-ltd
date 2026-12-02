@@ -345,17 +345,40 @@
 
     const gasApiUrl = getGasApiUrl();
     if (gasApiUrl && gasApiUrl.startsWith('http')) {
+      const urlErr = validateGasWebAppUrl(gasApiUrl);
+      if (urlErr) {
+        handleBackendResponse({ success: false, networkError: true, error: urlErr }, callback, errorCallback);
+        return;
+      }
+
       fetch(gasApiUrl, {
         method: 'POST',
+        redirect: 'follow',
+        credentials: 'omit',
+        cache: 'no-store',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       })
-      .then(res => res.json())
+      .then(async res => {
+        const text = await res.text();
+        if (!text) {
+          throw new Error(`Empty response (HTTP ${res.status})`);
+        }
+        if (text.trim().startsWith('<')) {
+          throw new Error(`Apps Script returned HTML (HTTP ${res.status}) instead of JSON. Ensure Deployment has "Who has access: Anyone" & permissions authorized.`);
+        }
+        try {
+          return JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error(`Invalid JSON from Apps Script (HTTP ${res.status})`);
+        }
+      })
       .then(res => handleBackendResponse(res, callback, errorCallback))
       .catch(err => {
-        const msg = 'Unable to reach Google Apps Script API. Check Cloud Connection URL or network.';
+        const detail = (err && err.message) ? ` (${err.message})` : '';
+        const msg = `Unable to reach Google Apps Script API${detail}. Check Deployment ("Anyone") and /exec URL.`;
         if (state.auth.isAuthenticated) showToast(msg, 'error');
-        if (errorCallback) errorCallback(msg, err);
+        if (errorCallback) errorCallback(msg, { networkError: true, error: msg });
       });
       return;
     }
@@ -364,6 +387,21 @@
     mockBackendDispatcher(functionName, args, res => {
       handleBackendResponse(res, callback, errorCallback);
     }, errorCallback, payload.authToken);
+  }
+
+  function validateGasWebAppUrl(url) {
+    const u = String(url || '').trim();
+    if (!u) return '';
+    if (u.indexOf('docs.google.com/spreadsheets') !== -1) {
+      return 'Invalid URL: You entered a Google Sheets link. Paste the Google Apps Script Web App URL (ending in /exec).';
+    }
+    if (/\/dev(\?.*)?$/i.test(u)) {
+      return 'Invalid URL: /dev test URLs cannot be called from Vercel. Copy the production /exec URL from Deploy > Manage deployments.';
+    }
+    if (!/^https:\/\/script\.google\.com\//i.test(u) || u.indexOf('/exec') === -1) {
+      return 'Invalid Apps Script URL: URL must start with https://script.google.com/... and end with /exec.';
+    }
+    return '';
   }
 
   function showAuthError(msg) {
@@ -408,21 +446,36 @@
     const checking = document.getElementById('authCheckingBox');
     const loginForm = document.getElementById('authLoginForm');
     const setupForm = document.getElementById('authSetupForm');
-    const outdatedBox = document.getElementById('authOutdatedBox');
-    const outdatedOfflineBtn = document.getElementById('authOutdatedOfflineBtn');
+    const diagBox = document.getElementById('authDiagBox');
+    const diagTitle = document.getElementById('authDiagTitle');
+    const diagDesc = document.getElementById('authDiagDesc');
+    const diagOfflineBtn = document.getElementById('authDiagOfflineBtn');
+    const diagPingBtn = document.getElementById('authDiagPingBtn');
     const cloudPanel = document.getElementById('authCloudPanel');
 
     if (app) app.style.display = 'none';
     if (gate) gate.style.display = 'flex';
     updateAuthModeIndicator();
 
+    const isDiag = (mode === 'outdated' || mode === 'unreachable');
     if (checking) checking.style.display = (mode === 'checking') ? 'flex' : 'none';
     if (loginForm) loginForm.style.display = (mode === 'login') ? 'block' : 'none';
     if (setupForm) setupForm.style.display = (mode === 'setup') ? 'block' : 'none';
-    if (outdatedBox) outdatedBox.style.display = (mode === 'outdated') ? 'block' : 'none';
-    if (outdatedOfflineBtn) outdatedOfflineBtn.style.display = state.isGAS ? 'none' : 'inline-flex';
-    if (cloudPanel && mode === 'outdated' && !state.isGAS) {
-      cloudPanel.style.display = 'block';
+    if (diagBox) diagBox.style.display = isDiag ? 'block' : 'none';
+    if (diagOfflineBtn) diagOfflineBtn.style.display = state.isGAS ? 'none' : 'inline-flex';
+    if (diagPingBtn) diagPingBtn.style.display = (!state.isGAS && getGasApiUrl()) ? 'inline-flex' : 'none';
+
+    if (isDiag && diagTitle && diagDesc) {
+      if (mode === 'outdated') {
+        diagTitle.textContent = 'Apps Script Backend Update Required';
+        diagDesc.textContent = 'Your connected Google Apps Script deployment is running an older Code.gs without login support.';
+      } else {
+        diagTitle.textContent = 'Cannot Connect to Google Apps Script API';
+        diagDesc.textContent = 'Check that your Deployment uses "Who has access: Anyone", is authorized, and your /exec URL is correct.';
+      }
+      if (cloudPanel && !state.isGAS) {
+        cloudPanel.style.display = 'block';
+      }
     }
 
     showAuthError(errorMsg);
@@ -459,6 +512,8 @@
     }, (errMsg, rawRes) => {
       if ((rawRes && rawRes.outdatedBackend) || String(errMsg || '').indexOf('Unknown action:') === 0) {
         showAuthGate('outdated', errMsg);
+      } else if (rawRes && rawRes.networkError) {
+        showAuthGate('unreachable', errMsg);
       } else {
         showAuthGate('login', errMsg || 'Could not verify server security state.');
       }
@@ -625,13 +680,29 @@
   function saveAuthGasApiUrl() {
     const input = document.getElementById('authGasApiUrl');
     const url = input ? input.value.trim() : '';
-    if (!url || !url.startsWith('http')) {
-      showAuthError('Please enter a valid https:// Google Apps Script Web App URL.');
+    if (!url) {
+      clearAuthGasApiUrl();
+      return;
+    }
+    const err = validateGasWebAppUrl(url);
+    if (err) {
+      showAuthError(err);
       return;
     }
     safeStorageSet(localStorage, 'NIRMAN_GAS_API_URL', url);
     clearAuthSession();
     checkInitialAuthState();
+  }
+
+  function openPingInNewTab() {
+    const input = document.getElementById('authGasApiUrl');
+    const url = (input && input.value.trim()) || getGasApiUrl();
+    if (!url) {
+      showAuthError('Enter your Google Apps Script /exec URL first.');
+      return;
+    }
+    const sep = url.indexOf('?') === -1 ? '?' : '&';
+    window.open(url + sep + 'action=ping', '_blank', 'noopener,noreferrer');
   }
 
   function clearAuthGasApiUrl() {
@@ -2699,6 +2770,11 @@
     if (!input) return;
     const url = input.value.trim();
     if (url) {
+      const err = validateGasWebAppUrl(url);
+      if (err) {
+        showToast(err, 'error');
+        return;
+      }
       safeStorageSet(localStorage, 'NIRMAN_GAS_API_URL', url);
       showToast('Google Apps Script Web App URL saved! Please sign in to verify against your Sheet.');
     } else {
@@ -2717,16 +2793,29 @@
       showToast('Please enter your Google Apps Script Web App URL first.', 'error');
       return;
     }
+    const err = validateGasWebAppUrl(url);
+    if (err) {
+      showToast(err, 'error');
+      return;
+    }
     showToast('Testing live connection to Google Apps Script...');
     fetch(url, {
       method: 'POST',
+      redirect: 'follow',
+      credentials: 'omit',
+      cache: 'no-store',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'ping' })
     })
-    .then(r => r.json())
+    .then(async r => {
+      const txt = await r.text();
+      if (txt.trim().startsWith('<')) throw new Error(`HTML returned (HTTP ${r.status}). Set deployment "Who has access: Anyone".`);
+      return JSON.parse(txt);
+    })
     .then(res => {
       if (res && res.success) {
-        showToast('Connection verified successfully: ' + (res.message || 'API Online!'));
+        const ver = res.apiVersion ? ` (v${res.apiVersion})` : ' (Outdated Code.gs!)';
+        showToast('Connection verified' + ver + ': ' + (res.message || 'API Online!'));
         initCloudSettings();
       } else {
         showToast('Connection error: ' + (res.message || 'Invalid response from script'), 'error');
