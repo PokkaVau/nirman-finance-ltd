@@ -9,7 +9,130 @@
   <?!= include('Styles'); ?>
 </head>
 <body>
-  <div class="app-container">
+  <!-- ======================================================================
+       SECURE AUTHENTICATION GATE (Blocks UI & Data until verified)
+       ====================================================================== -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card-wrap">
+      <div class="bezel-card">
+        <div class="bezel-inner">
+          <div class="auth-brand-header">
+            <img id="authLogo" class="auth-logo-img" alt="Nirman Finance Logo" src="Logo.jpg">
+            <div>
+              <div class="brand-title" style="font-size:1.15rem;">NIRMAN FINANCE LTD</div>
+              <div class="brand-tagline">Authorized Security Portal</div>
+            </div>
+          </div>
+
+          <div id="authModeBadge" class="auth-mode-pill auth-mode-offline">
+            <span class="status-dot-pulse" style="background:currentColor;"></span>
+            <span id="authModeText">Checking security state...</span>
+          </div>
+
+          <!-- Checking Spinner State -->
+          <div id="authCheckingBox" class="spinner-box" style="padding:2rem 0;">
+            <div class="spinner"></div>
+            <p style="font-size:0.85rem; font-weight:600;">Verifying encrypted session...</p>
+          </div>
+
+          <!-- Alert Banner -->
+          <div id="authErrorBox" class="auth-alert auth-alert-error" style="display:none;"></div>
+
+          <!-- 1. SIGN IN FORM -->
+          <form id="authLoginForm" onsubmit="handleLoginSubmit(event)" style="display:none;">
+            <div class="form-grid" style="grid-template-columns:1fr; gap:1rem;">
+              <div class="form-group">
+                <label>Username</label>
+                <input type="text" class="form-control" id="loginUsername" required autocomplete="username" placeholder="Enter your username">
+              </div>
+              <div class="form-group">
+                <label>Password</label>
+                <div class="password-field-wrap">
+                  <input type="password" class="form-control" id="loginPassword" required autocomplete="current-password" placeholder="Enter your password">
+                  <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show password">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+              <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; color:var(--text-muted); font-weight:600; cursor:pointer;">
+                <input type="checkbox" id="loginRemember"> Keep me signed in (7 days)
+              </label>
+              <button type="submit" class="btn-island btn-island-primary" id="loginSubmitBtn" style="width:100%; justify-content:center; padding:0.75rem 1.25rem;">
+                <span>Sign In Securely</span>
+                <div class="btn-icon-circle">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                </div>
+              </button>
+            </div>
+          </form>
+
+          <!-- 2. INITIAL MASTER ADMIN SETUP FORM (One-time when DB has 0 users) -->
+          <form id="authSetupForm" onsubmit="handleInitialSetupSubmit(event)" style="display:none;">
+            <div class="auth-alert auth-alert-info">
+              <span><strong>Initial Security Setup:</strong> No user exists yet. Create your Master Admin credentials to lock this financial portal.</span>
+            </div>
+            <div class="form-grid" style="grid-template-columns:1fr; gap:0.9rem;">
+              <div class="form-group">
+                <label>Admin Full Name *</label>
+                <input type="text" class="form-control" id="setupFullName" required placeholder="e.g. Admin Officer" value="Admin Officer">
+              </div>
+              <div class="form-group">
+                <label>Admin Username *</label>
+                <input type="text" class="form-control" id="setupUsername" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9_.\-]+" placeholder="e.g. admin">
+                <span class="helper-text">3-32 chars (letters, numbers, ., _, -)</span>
+              </div>
+              <div class="form-group">
+                <label>Master Password * (Min 6 chars)</label>
+                <div class="password-field-wrap">
+                  <input type="password" class="form-control" id="setupPassword" required minlength="6" placeholder="Create strong password" oninput="updatePasswordStrength('setupPassword', 'setupStrengthBar', 'setupStrengthLabel')">
+                  <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('setupPassword', this)" aria-label="Show password">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <div class="strength-track"><div class="strength-fill" id="setupStrengthBar"></div></div>
+                <span class="helper-text" id="setupStrengthLabel">Strength: Enter at least 6 characters</span>
+              </div>
+              <div class="form-group">
+                <label>Confirm Password *</label>
+                <div class="password-field-wrap">
+                  <input type="password" class="form-control" id="setupPasswordConfirm" required minlength="6" placeholder="Re-enter password">
+                  <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('setupPasswordConfirm', this)" aria-label="Show password">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" class="btn-island btn-island-green" id="setupSubmitBtn" style="width:100%; justify-content:center; padding:0.75rem 1.25rem;">
+                <span>Create Master Admin & Enter</span>
+                <div class="btn-icon-circle">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+              </button>
+            </div>
+          </form>
+
+          <!-- Collapsible Cloud API Config for Vercel / External Devices -->
+          <div class="auth-cloud-drawer" id="authCloudDrawer">
+            <button type="button" class="auth-cloud-toggle" onclick="toggleAuthCloudConfig()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span>Cloud Google Sheets API Settings</span>
+            </button>
+            <div id="authCloudPanel" style="display:none; margin-top:0.75rem;">
+              <div class="form-group" style="margin-bottom:0.5rem;">
+                <label style="font-size:0.65rem;">Apps Script Web App URL</label>
+                <input type="url" class="form-control" id="authGasApiUrl" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:0.8rem; padding:0.55rem 0.75rem;">
+              </div>
+              <div style="display:flex; gap:0.5rem;">
+                <button type="button" class="btn-action-sm btn-success" onclick="saveAuthGasApiUrl()">Save & Connect</button>
+                <button type="button" class="btn-action-sm" onclick="clearAuthGasApiUrl()">Use Offline Mode</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container" id="appContainer" style="display:none;">
     
     <!-- Mobile Sidebar Backdrop Overlay -->
     <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
@@ -81,14 +204,18 @@
 
       <div class="sidebar-footer">
         <div class="admin-badge">
-          <div class="admin-avatar">NF</div>
+          <div class="admin-avatar" id="sidebarUserAvatar">NF</div>
           <div class="admin-info">
-            <span class="admin-name">Admin Officer</span>
+            <span class="admin-name" id="sidebarUserName">Admin Officer</span>
             <span class="admin-status">
-              <span class="status-dot-pulse"></span> Authorized Portal
+              <span class="status-dot-pulse"></span> <span id="sidebarUserRole">Admin</span>
             </span>
           </div>
         </div>
+        <button class="btn-logout-pill" onclick="handleLogout()" title="Sign Out">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Exit</span>
+        </button>
       </div>
     </aside>
 
@@ -118,6 +245,10 @@
             <div class="btn-icon-circle">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </div>
+          </button>
+          <button class="btn-logout-pill" onclick="handleLogout()" title="Sign Out Securely">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Logout</span>
           </button>
         </div>
       </header>
@@ -678,20 +809,18 @@
                 <table class="corporate-table">
                   <thead>
                     <tr>
-                      <th>Loan ID</th>
+                      <th>Loan ID / Date</th>
                       <th>Borrower</th>
-                      <th>Type</th>
-                      <th>Loan Amount (৳)</th>
-                      <th>Duration</th>
-                      <th>Monthly Installment</th>
+                      <th>Amount (৳)</th>
+                      <th>Term / Est.</th>
                       <th>Total Paid</th>
                       <th>Remaining (৳)</th>
                       <th>Status</th>
-                      <th>Actions</th>
+                      <th class="text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody id="loansTableBody">
-                    <tr><td colspan="10" class="text-center">Loading loans...</td></tr>
+                    <tr><td colspan="8" class="text-center">Loading loans...</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -961,11 +1090,86 @@
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                           <span>Initialize Google Sheets DB</span>
                         </button>
+                        <button class="btn-action-sm" style="padding:0.6rem 1rem;" onclick="runValidateDatabase()">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                          <span>Validate & Sync Sheets</span>
+                        </button>
                         <button class="btn-action-sm" style="padding:0.6rem 1rem;" onclick="runSeedDemoData()">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
                           <span>Seed Demo Records</span>
                         </button>
                       </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Security & Access Control -->
+                <div class="bezel-card">
+                  <div class="bezel-inner">
+                    <h3 style="font-size:1rem; color:var(--navy-primary); font-weight:800; margin-bottom:1rem;">Change My Password</h3>
+                    <form id="changePasswordForm" onsubmit="handleChangePassword(event)">
+                      <div class="form-group" style="margin-bottom:0.75rem;">
+                        <label>Current Password *</label>
+                        <div class="password-field-wrap">
+                          <input type="password" class="form-control" id="curPasswordInput" required placeholder="Current password">
+                          <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('curPasswordInput', this)" aria-label="Show password">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                          </button>
+                        </div>
+                      </div>
+                      <div class="form-group" style="margin-bottom:0.75rem;">
+                        <label>New Password * (Min 6 chars)</label>
+                        <div class="password-field-wrap">
+                          <input type="password" class="form-control" id="newPasswordInput" required minlength="6" placeholder="New strong password" oninput="updatePasswordStrength('newPasswordInput', 'changeStrengthBar', 'changeStrengthLabel')">
+                          <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('newPasswordInput', this)" aria-label="Show password">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                          </button>
+                        </div>
+                        <div class="strength-track"><div class="strength-fill" id="changeStrengthBar"></div></div>
+                        <span class="helper-text" id="changeStrengthLabel">Strength: Enter at least 6 characters</span>
+                      </div>
+                      <div class="form-group" style="margin-bottom:0.85rem;">
+                        <label>Confirm New Password *</label>
+                        <input type="password" class="form-control" id="confirmNewPasswordInput" required minlength="6" placeholder="Re-enter new password">
+                      </div>
+                      <button type="submit" class="btn-island btn-island-primary">
+                        <span>Update Password</span>
+                        <div class="btn-icon-circle">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </div>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <!-- Authorized Users Management (Admin) -->
+                <div class="bezel-card" id="userAccessCard">
+                  <div class="bezel-inner">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+                      <div>
+                        <h3 style="font-size:1rem; color:var(--navy-primary); font-weight:800; margin-bottom:0.2rem;">Authorized Portal Users</h3>
+                        <p style="font-size:0.78rem; color:var(--text-muted); margin:0;">Manage Admin & Operator login accounts</p>
+                      </div>
+                      <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                        <button type="button" class="btn-action-sm btn-success" onclick="openAddUserModal()">+ Add User</button>
+                        <button type="button" class="btn-action-sm btn-danger-outline" onclick="handleRevokeAllSessions()">Revoke Sessions</button>
+                      </div>
+                    </div>
+                    <div class="table-responsive" style="max-height:240px;">
+                      <table class="corporate-table">
+                        <thead>
+                          <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Last Login</th>
+                            <th class="text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                          <tr><td colspan="5" class="text-center" style="color:var(--text-muted);">Loading users...</td></tr>
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 </div>
@@ -1264,14 +1468,15 @@
     </div>
   </div>
 
-  <!-- 6. ISSUE LOAN MODAL -->
+  <!-- 6. ISSUE / EDIT LOAN MODAL -->
   <div class="modal-overlay" id="loanModal">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h3>Issue New Loan (0% Interest)</h3>
+        <h3 id="loanModalTitle">Issue New Loan (0% Interest)</h3>
         <button class="modal-close-btn" onclick="closeModal('loanModal')">&times;</button>
       </div>
       <form id="loanForm" onsubmit="handleLoanSubmit(event)">
+        <input type="hidden" id="loanEditId" value="">
         <div class="modal-body">
           <div class="form-grid">
             <div class="form-group form-full">
@@ -1279,10 +1484,12 @@
               <select class="form-control" id="loanBorrowerSelect" required>
                 <option value="">-- Choose Borrower --</option>
               </select>
+              <span class="helper-text" id="loanLiquidityHint" style="color:var(--navy-primary); font-weight:600;">Available Net Liquidity: ৳ 0</span>
             </div>
             <div class="form-group">
               <label>Loan Amount (৳) *</label>
-              <input type="number" class="form-control" id="loanAmount" min="1" step="any" required placeholder="Enter any loan amount (৳)" oninput="calculateLoanInstallmentPreview()">
+              <input type="number" class="form-control" id="loanAmount" min="0.01" step="any" required placeholder="Enter any loan amount (৳)" oninput="calculateLoanInstallmentPreview()">
+              <span class="helper-text" id="loanPaidGuardHint" style="display:none; color:var(--warning-gold); font-weight:600;"></span>
             </div>
             <div class="form-group">
               <label>Target Repayment Duration (Months) *</label>
@@ -1296,6 +1503,14 @@
             <div class="form-group">
               <label>First Repayment Starts From *</label>
               <input type="date" class="form-control" id="loanFirstInstDate" required>
+            </div>
+            <div class="form-group form-full" id="loanEditStatusGroup" style="display:none;">
+              <label>Loan Status</label>
+              <select class="form-control" id="loanEditStatus">
+                <option value="Active">Active</option>
+                <option value="Defaulted">Defaulted</option>
+              </select>
+              <span class="helper-text">Note: Automatically marks as Completed when full loan balance is paid.</span>
             </div>
 
             <!-- Flexible Repayment Breakdown Box -->
@@ -1322,7 +1537,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-island btn-island-secondary" onclick="closeModal('loanModal')">Cancel</button>
-          <button type="submit" class="btn-island btn-island-green">Disburse Loan</button>
+          <button type="submit" class="btn-island btn-island-green" id="loanSubmitBtn">Disburse Loan</button>
         </div>
       </form>
     </div>
@@ -1425,6 +1640,80 @@
           </div>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- 10. ADD PORTAL USER MODAL -->
+  <div class="modal-overlay" id="addUserModal">
+    <div class="modal-dialog" style="max-width:460px;">
+      <div class="modal-header">
+        <h3>Create Authorized User</h3>
+        <button class="modal-close-btn" onclick="closeModal('addUserModal')">&times;</button>
+      </div>
+      <form id="addUserForm" onsubmit="handleCreateUserSubmit(event)">
+        <div class="modal-body">
+          <div class="form-grid" style="grid-template-columns:1fr; gap:1rem;">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" class="form-control" id="newUserFullName" required placeholder="e.g. Tariqul Hasan">
+            </div>
+            <div class="form-group">
+              <label>Username *</label>
+              <input type="text" class="form-control" id="newUserUsername" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9_.\-]+" placeholder="e.g. tariqul">
+              <span class="helper-text">Letters, numbers, dot, underscore, hyphen (3-32 chars)</span>
+            </div>
+            <div class="form-group">
+              <label>Role *</label>
+              <select class="form-control" id="newUserRole">
+                <option value="Operator">Operator (Operations & Reports)</option>
+                <option value="Admin">Admin (Full Access & User Management)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Temporary Password * (Min 6 chars)</label>
+              <div class="password-field-wrap">
+                <input type="password" class="form-control" id="newUserPassword" required minlength="6" placeholder="Set initial password">
+                <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('newUserPassword', this)" aria-label="Show password">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-island btn-island-secondary" onclick="closeModal('addUserModal')">Cancel</button>
+          <button type="submit" class="btn-island btn-island-green">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 11. ADMIN RESET USER PASSWORD MODAL -->
+  <div class="modal-overlay" id="resetUserPassModal">
+    <div class="modal-dialog" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>Reset User Password</h3>
+        <button class="modal-close-btn" onclick="closeModal('resetUserPassModal')">&times;</button>
+      </div>
+      <form id="resetUserPassForm" onsubmit="handleAdminResetPassSubmit(event)">
+        <input type="hidden" id="resetPassUserId" value="">
+        <div class="modal-body">
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Setting a new password for <strong id="resetPassUserLabel">-</strong>:</p>
+          <div class="form-group">
+            <label>New Password * (Min 6 chars)</label>
+            <div class="password-field-wrap">
+              <input type="password" class="form-control" id="resetPassNewInput" required minlength="6" placeholder="Enter new password">
+              <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('resetPassNewInput', this)" aria-label="Show password">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-island btn-island-secondary" onclick="closeModal('resetUserPassModal')">Cancel</button>
+          <button type="submit" class="btn-island btn-island-primary">Update User Password</button>
+        </div>
+      </form>
     </div>
   </div>
 

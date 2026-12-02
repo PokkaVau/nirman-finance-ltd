@@ -263,12 +263,14 @@
   .admin-badge {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.65rem;
+    min-width: 0;
+    flex: 1;
   }
 
   .admin-avatar {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     border-radius: 9999px;
     background: linear-gradient(135deg, var(--navy-primary), var(--navy-secondary));
     color: #FFFFFF;
@@ -278,18 +280,23 @@
     font-weight: 700;
     font-size: 0.85rem;
     box-shadow: 0 2px 6px rgba(23, 72, 121, 0.2);
+    flex-shrink: 0;
   }
 
   .admin-info {
     display: flex;
     flex-direction: column;
     line-height: 1.2;
+    min-width: 0;
   }
 
   .admin-name {
     font-size: 0.825rem;
     font-weight: 700;
     color: var(--text-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .admin-status {
@@ -1337,9 +1344,215 @@
     }
   }
 
+  /* ==========================================================================
+     SECURE LOGIN GATE & SECURITY UI
+     ========================================================================== */
+  .auth-gate {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(23, 72, 121, 0.08), transparent 42%),
+      radial-gradient(circle at 88% 82%, rgba(43, 166, 83, 0.08), transparent 45%),
+      var(--bg-main);
+    position: relative;
+  }
+
+  .auth-card-wrap {
+    width: 100%;
+    max-width: 450px;
+  }
+
+  .auth-brand-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .auth-logo-img {
+    width: 52px;
+    height: 52px;
+    border-radius: 0.9rem;
+    object-fit: contain;
+    background: #FFFFFF;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 12px rgba(23, 72, 121, 0.08);
+    flex-shrink: 0;
+  }
+
+  .auth-mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .auth-mode-live {
+    background: var(--green-light);
+    color: var(--green-primary);
+    border: 1px solid rgba(43, 166, 83, 0.25);
+  }
+
+  .auth-mode-offline {
+    background: var(--warning-light);
+    color: var(--warning-gold);
+    border: 1px solid rgba(217, 119, 6, 0.25);
+  }
+
+  .password-field-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .password-field-wrap .form-control {
+    padding-right: 2.75rem;
+  }
+
+  .password-toggle-btn {
+    position: absolute;
+    right: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0.35rem;
+    border-radius: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+
+  .password-toggle-btn:hover {
+    color: var(--navy-primary);
+    background: var(--blue-light);
+  }
+
+  .auth-alert {
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    line-height: 1.4;
+  }
+
+  .auth-alert-error {
+    background: var(--danger-light);
+    color: var(--danger-red);
+    border: 1px solid rgba(217, 56, 58, 0.25);
+  }
+
+  .auth-alert-info {
+    background: var(--blue-light);
+    color: var(--navy-primary);
+    border: 1px solid rgba(23, 72, 121, 0.2);
+  }
+
+  .strength-track {
+    height: 5px;
+    background: var(--border-color);
+    border-radius: 9999px;
+    overflow: hidden;
+    margin-top: 0.35rem;
+  }
+
+  .strength-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 9999px;
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+
+  .auth-cloud-drawer {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--border-color);
+  }
+
+  .auth-cloud-toggle {
+    background: transparent;
+    border: none;
+    color: var(--navy-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.775rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0;
+  }
+
+  .auth-cloud-toggle:hover {
+    color: var(--navy-primary);
+    text-decoration: underline;
+  }
+
+  .sidebar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .btn-logout-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.75rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(217, 56, 58, 0.28);
+    background: #FFFFFF;
+    color: var(--danger-red);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s var(--bezier);
+    flex-shrink: 0;
+  }
+
+  .btn-logout-pill:hover {
+    background: var(--danger-light);
+    border-color: var(--danger-red);
+  }
+
+  .btn-action-sm.btn-danger-outline {
+    color: var(--danger-red);
+    border-color: rgba(217, 56, 58, 0.32);
+  }
+
+  .btn-action-sm.btn-danger-outline:hover {
+    background: var(--danger-light);
+    border-color: var(--danger-red);
+  }
+
+  .action-group-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    white-space: nowrap;
+  }
+
   /* PRINT MEDIA FOR REPORTS */
   @media print {
-    .sidebar, .top-header, .toolbar-wrapper, .btn-island, .btn-action-sm {
+    .auth-gate, .sidebar, .top-header, .toolbar-wrapper, .btn-island, .btn-action-sm {
       display: none !important;
     }
     .main-stage {
@@ -1363,7 +1576,130 @@
 
 </head>
 <body>
-  <div class="app-container">
+  <!-- ======================================================================
+       SECURE AUTHENTICATION GATE (Blocks UI & Data until verified)
+       ====================================================================== -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card-wrap">
+      <div class="bezel-card">
+        <div class="bezel-inner">
+          <div class="auth-brand-header">
+            <img id="authLogo" class="auth-logo-img" alt="Nirman Finance Logo" src="Logo.jpg">
+            <div>
+              <div class="brand-title" style="font-size:1.15rem;">NIRMAN FINANCE LTD</div>
+              <div class="brand-tagline">Authorized Security Portal</div>
+            </div>
+          </div>
+
+          <div id="authModeBadge" class="auth-mode-pill auth-mode-offline">
+            <span class="status-dot-pulse" style="background:currentColor;"></span>
+            <span id="authModeText">Checking security state...</span>
+          </div>
+
+          <!-- Checking Spinner State -->
+          <div id="authCheckingBox" class="spinner-box" style="padding:2rem 0;">
+            <div class="spinner"></div>
+            <p style="font-size:0.85rem; font-weight:600;">Verifying encrypted session...</p>
+          </div>
+
+          <!-- Alert Banner -->
+          <div id="authErrorBox" class="auth-alert auth-alert-error" style="display:none;"></div>
+
+          <!-- 1. SIGN IN FORM -->
+          <form id="authLoginForm" onsubmit="handleLoginSubmit(event)" style="display:none;">
+            <div class="form-grid" style="grid-template-columns:1fr; gap:1rem;">
+              <div class="form-group">
+                <label>Username</label>
+                <input type="text" class="form-control" id="loginUsername" required autocomplete="username" placeholder="Enter your username">
+              </div>
+              <div class="form-group">
+                <label>Password</label>
+                <div class="password-field-wrap">
+                  <input type="password" class="form-control" id="loginPassword" required autocomplete="current-password" placeholder="Enter your password">
+                  <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show password">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+              <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; color:var(--text-muted); font-weight:600; cursor:pointer;">
+                <input type="checkbox" id="loginRemember"> Keep me signed in (7 days)
+              </label>
+              <button type="submit" class="btn-island btn-island-primary" id="loginSubmitBtn" style="width:100%; justify-content:center; padding:0.75rem 1.25rem;">
+                <span>Sign In Securely</span>
+                <div class="btn-icon-circle">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                </div>
+              </button>
+            </div>
+          </form>
+
+          <!-- 2. INITIAL MASTER ADMIN SETUP FORM (One-time when DB has 0 users) -->
+          <form id="authSetupForm" onsubmit="handleInitialSetupSubmit(event)" style="display:none;">
+            <div class="auth-alert auth-alert-info">
+              <span><strong>Initial Security Setup:</strong> No user exists yet. Create your Master Admin credentials to lock this financial portal.</span>
+            </div>
+            <div class="form-grid" style="grid-template-columns:1fr; gap:0.9rem;">
+              <div class="form-group">
+                <label>Admin Full Name *</label>
+                <input type="text" class="form-control" id="setupFullName" required placeholder="e.g. Admin Officer" value="Admin Officer">
+              </div>
+              <div class="form-group">
+                <label>Admin Username *</label>
+                <input type="text" class="form-control" id="setupUsername" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9_.\-]+" placeholder="e.g. admin">
+                <span class="helper-text">3-32 chars (letters, numbers, ., _, -)</span>
+              </div>
+              <div class="form-group">
+                <label>Master Password * (Min 6 chars)</label>
+                <div class="password-field-wrap">
+                  <input type="password" class="form-control" id="setupPassword" required minlength="6" placeholder="Create strong password" oninput="updatePasswordStrength('setupPassword', 'setupStrengthBar', 'setupStrengthLabel')">
+                  <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('setupPassword', this)" aria-label="Show password">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <div class="strength-track"><div class="strength-fill" id="setupStrengthBar"></div></div>
+                <span class="helper-text" id="setupStrengthLabel">Strength: Enter at least 6 characters</span>
+              </div>
+              <div class="form-group">
+                <label>Confirm Password *</label>
+                <div class="password-field-wrap">
+                  <input type="password" class="form-control" id="setupPasswordConfirm" required minlength="6" placeholder="Re-enter password">
+                  <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('setupPasswordConfirm', this)" aria-label="Show password">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" class="btn-island btn-island-green" id="setupSubmitBtn" style="width:100%; justify-content:center; padding:0.75rem 1.25rem;">
+                <span>Create Master Admin & Enter</span>
+                <div class="btn-icon-circle">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+              </button>
+            </div>
+          </form>
+
+          <!-- Collapsible Cloud API Config for Vercel / External Devices -->
+          <div class="auth-cloud-drawer" id="authCloudDrawer">
+            <button type="button" class="auth-cloud-toggle" onclick="toggleAuthCloudConfig()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span>Cloud Google Sheets API Settings</span>
+            </button>
+            <div id="authCloudPanel" style="display:none; margin-top:0.75rem;">
+              <div class="form-group" style="margin-bottom:0.5rem;">
+                <label style="font-size:0.65rem;">Apps Script Web App URL</label>
+                <input type="url" class="form-control" id="authGasApiUrl" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:0.8rem; padding:0.55rem 0.75rem;">
+              </div>
+              <div style="display:flex; gap:0.5rem;">
+                <button type="button" class="btn-action-sm btn-success" onclick="saveAuthGasApiUrl()">Save & Connect</button>
+                <button type="button" class="btn-action-sm" onclick="clearAuthGasApiUrl()">Use Offline Mode</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container" id="appContainer" style="display:none;">
     
     <!-- Mobile Sidebar Backdrop Overlay -->
     <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
@@ -1435,14 +1771,18 @@
 
       <div class="sidebar-footer">
         <div class="admin-badge">
-          <div class="admin-avatar">NF</div>
+          <div class="admin-avatar" id="sidebarUserAvatar">NF</div>
           <div class="admin-info">
-            <span class="admin-name">Admin Officer</span>
+            <span class="admin-name" id="sidebarUserName">Admin Officer</span>
             <span class="admin-status">
-              <span class="status-dot-pulse"></span> Authorized Portal
+              <span class="status-dot-pulse"></span> <span id="sidebarUserRole">Admin</span>
             </span>
           </div>
         </div>
+        <button class="btn-logout-pill" onclick="handleLogout()" title="Sign Out">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Exit</span>
+        </button>
       </div>
     </aside>
 
@@ -1472,6 +1812,10 @@
             <div class="btn-icon-circle">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </div>
+          </button>
+          <button class="btn-logout-pill" onclick="handleLogout()" title="Sign Out Securely">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Logout</span>
           </button>
         </div>
       </header>
@@ -2032,20 +2376,18 @@
                 <table class="corporate-table">
                   <thead>
                     <tr>
-                      <th>Loan ID</th>
+                      <th>Loan ID / Date</th>
                       <th>Borrower</th>
-                      <th>Type</th>
-                      <th>Loan Amount (৳)</th>
-                      <th>Duration</th>
-                      <th>Monthly Installment</th>
+                      <th>Amount (৳)</th>
+                      <th>Term / Est.</th>
                       <th>Total Paid</th>
                       <th>Remaining (৳)</th>
                       <th>Status</th>
-                      <th>Actions</th>
+                      <th class="text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody id="loansTableBody">
-                    <tr><td colspan="10" class="text-center">Loading loans...</td></tr>
+                    <tr><td colspan="8" class="text-center">Loading loans...</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -2315,11 +2657,86 @@
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                           <span>Initialize Google Sheets DB</span>
                         </button>
+                        <button class="btn-action-sm" style="padding:0.6rem 1rem;" onclick="runValidateDatabase()">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                          <span>Validate & Sync Sheets</span>
+                        </button>
                         <button class="btn-action-sm" style="padding:0.6rem 1rem;" onclick="runSeedDemoData()">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
                           <span>Seed Demo Records</span>
                         </button>
                       </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Security & Access Control -->
+                <div class="bezel-card">
+                  <div class="bezel-inner">
+                    <h3 style="font-size:1rem; color:var(--navy-primary); font-weight:800; margin-bottom:1rem;">Change My Password</h3>
+                    <form id="changePasswordForm" onsubmit="handleChangePassword(event)">
+                      <div class="form-group" style="margin-bottom:0.75rem;">
+                        <label>Current Password *</label>
+                        <div class="password-field-wrap">
+                          <input type="password" class="form-control" id="curPasswordInput" required placeholder="Current password">
+                          <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('curPasswordInput', this)" aria-label="Show password">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                          </button>
+                        </div>
+                      </div>
+                      <div class="form-group" style="margin-bottom:0.75rem;">
+                        <label>New Password * (Min 6 chars)</label>
+                        <div class="password-field-wrap">
+                          <input type="password" class="form-control" id="newPasswordInput" required minlength="6" placeholder="New strong password" oninput="updatePasswordStrength('newPasswordInput', 'changeStrengthBar', 'changeStrengthLabel')">
+                          <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('newPasswordInput', this)" aria-label="Show password">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                          </button>
+                        </div>
+                        <div class="strength-track"><div class="strength-fill" id="changeStrengthBar"></div></div>
+                        <span class="helper-text" id="changeStrengthLabel">Strength: Enter at least 6 characters</span>
+                      </div>
+                      <div class="form-group" style="margin-bottom:0.85rem;">
+                        <label>Confirm New Password *</label>
+                        <input type="password" class="form-control" id="confirmNewPasswordInput" required minlength="6" placeholder="Re-enter new password">
+                      </div>
+                      <button type="submit" class="btn-island btn-island-primary">
+                        <span>Update Password</span>
+                        <div class="btn-icon-circle">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </div>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <!-- Authorized Users Management (Admin) -->
+                <div class="bezel-card" id="userAccessCard">
+                  <div class="bezel-inner">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+                      <div>
+                        <h3 style="font-size:1rem; color:var(--navy-primary); font-weight:800; margin-bottom:0.2rem;">Authorized Portal Users</h3>
+                        <p style="font-size:0.78rem; color:var(--text-muted); margin:0;">Manage Admin & Operator login accounts</p>
+                      </div>
+                      <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                        <button type="button" class="btn-action-sm btn-success" onclick="openAddUserModal()">+ Add User</button>
+                        <button type="button" class="btn-action-sm btn-danger-outline" onclick="handleRevokeAllSessions()">Revoke Sessions</button>
+                      </div>
+                    </div>
+                    <div class="table-responsive" style="max-height:240px;">
+                      <table class="corporate-table">
+                        <thead>
+                          <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Last Login</th>
+                            <th class="text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                          <tr><td colspan="5" class="text-center" style="color:var(--text-muted);">Loading users...</td></tr>
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 </div>
@@ -2618,14 +3035,15 @@
     </div>
   </div>
 
-  <!-- 6. ISSUE LOAN MODAL -->
+  <!-- 6. ISSUE / EDIT LOAN MODAL -->
   <div class="modal-overlay" id="loanModal">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h3>Issue New Loan (0% Interest)</h3>
+        <h3 id="loanModalTitle">Issue New Loan (0% Interest)</h3>
         <button class="modal-close-btn" onclick="closeModal('loanModal')">&times;</button>
       </div>
       <form id="loanForm" onsubmit="handleLoanSubmit(event)">
+        <input type="hidden" id="loanEditId" value="">
         <div class="modal-body">
           <div class="form-grid">
             <div class="form-group form-full">
@@ -2633,10 +3051,12 @@
               <select class="form-control" id="loanBorrowerSelect" required>
                 <option value="">-- Choose Borrower --</option>
               </select>
+              <span class="helper-text" id="loanLiquidityHint" style="color:var(--navy-primary); font-weight:600;">Available Net Liquidity: ৳ 0</span>
             </div>
             <div class="form-group">
               <label>Loan Amount (৳) *</label>
-              <input type="number" class="form-control" id="loanAmount" min="1" step="any" required placeholder="Enter any loan amount (৳)" oninput="calculateLoanInstallmentPreview()">
+              <input type="number" class="form-control" id="loanAmount" min="0.01" step="any" required placeholder="Enter any loan amount (৳)" oninput="calculateLoanInstallmentPreview()">
+              <span class="helper-text" id="loanPaidGuardHint" style="display:none; color:var(--warning-gold); font-weight:600;"></span>
             </div>
             <div class="form-group">
               <label>Target Repayment Duration (Months) *</label>
@@ -2650,6 +3070,14 @@
             <div class="form-group">
               <label>First Repayment Starts From *</label>
               <input type="date" class="form-control" id="loanFirstInstDate" required>
+            </div>
+            <div class="form-group form-full" id="loanEditStatusGroup" style="display:none;">
+              <label>Loan Status</label>
+              <select class="form-control" id="loanEditStatus">
+                <option value="Active">Active</option>
+                <option value="Defaulted">Defaulted</option>
+              </select>
+              <span class="helper-text">Note: Automatically marks as Completed when full loan balance is paid.</span>
             </div>
 
             <!-- Flexible Repayment Breakdown Box -->
@@ -2676,7 +3104,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-island btn-island-secondary" onclick="closeModal('loanModal')">Cancel</button>
-          <button type="submit" class="btn-island btn-island-green">Disburse Loan</button>
+          <button type="submit" class="btn-island btn-island-green" id="loanSubmitBtn">Disburse Loan</button>
         </div>
       </form>
     </div>
@@ -2782,6 +3210,80 @@
     </div>
   </div>
 
+  <!-- 10. ADD PORTAL USER MODAL -->
+  <div class="modal-overlay" id="addUserModal">
+    <div class="modal-dialog" style="max-width:460px;">
+      <div class="modal-header">
+        <h3>Create Authorized User</h3>
+        <button class="modal-close-btn" onclick="closeModal('addUserModal')">&times;</button>
+      </div>
+      <form id="addUserForm" onsubmit="handleCreateUserSubmit(event)">
+        <div class="modal-body">
+          <div class="form-grid" style="grid-template-columns:1fr; gap:1rem;">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" class="form-control" id="newUserFullName" required placeholder="e.g. Tariqul Hasan">
+            </div>
+            <div class="form-group">
+              <label>Username *</label>
+              <input type="text" class="form-control" id="newUserUsername" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9_.\-]+" placeholder="e.g. tariqul">
+              <span class="helper-text">Letters, numbers, dot, underscore, hyphen (3-32 chars)</span>
+            </div>
+            <div class="form-group">
+              <label>Role *</label>
+              <select class="form-control" id="newUserRole">
+                <option value="Operator">Operator (Operations & Reports)</option>
+                <option value="Admin">Admin (Full Access & User Management)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Temporary Password * (Min 6 chars)</label>
+              <div class="password-field-wrap">
+                <input type="password" class="form-control" id="newUserPassword" required minlength="6" placeholder="Set initial password">
+                <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('newUserPassword', this)" aria-label="Show password">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-island btn-island-secondary" onclick="closeModal('addUserModal')">Cancel</button>
+          <button type="submit" class="btn-island btn-island-green">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 11. ADMIN RESET USER PASSWORD MODAL -->
+  <div class="modal-overlay" id="resetUserPassModal">
+    <div class="modal-dialog" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>Reset User Password</h3>
+        <button class="modal-close-btn" onclick="closeModal('resetUserPassModal')">&times;</button>
+      </div>
+      <form id="resetUserPassForm" onsubmit="handleAdminResetPassSubmit(event)">
+        <input type="hidden" id="resetPassUserId" value="">
+        <div class="modal-body">
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Setting a new password for <strong id="resetPassUserLabel">-</strong>:</p>
+          <div class="form-group">
+            <label>New Password * (Min 6 chars)</label>
+            <div class="password-field-wrap">
+              <input type="password" class="form-control" id="resetPassNewInput" required minlength="6" placeholder="Enter new password">
+              <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('resetPassNewInput', this)" aria-label="Show password">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-island btn-island-secondary" onclick="closeModal('resetUserPassModal')">Cancel</button>
+          <button type="submit" class="btn-island btn-island-primary">Update User Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div class="toast-container" id="toastContainer"></div>
 
@@ -2803,6 +3305,12 @@
   const state = {
     activeView: 'dashboard',
     isGAS: (typeof google !== 'undefined' && google.script && google.script.run),
+    auth: {
+      token: '',
+      user: null,
+      isAuthenticated: false,
+      rememberMe: false
+    },
     data: {
       shareholders: [],
       deposits: [],
@@ -2811,6 +3319,7 @@
       loans: [],
       installments: [],
       transactions: [],
+      users: [],
       settings: {
         ORG_NAME: 'Nirman Finance LTD',
         ORG_PHONE: '+880 1712-345678',
@@ -2827,6 +3336,20 @@
     }
   };
 
+  // Safe Storage Helpers (handles restricted GAS iframe contexts gracefully)
+  window._memStore = {};
+  function safeStorageGet(store, key) {
+    try { return store.getItem(key); } catch (e) { return window._memStore[key] || null; }
+  }
+  function safeStorageSet(store, key, val) {
+    window._memStore[key] = val;
+    try { store.setItem(key, val); } catch (e) {}
+  }
+  function safeStorageRemove(store, key) {
+    delete window._memStore[key];
+    try { store.removeItem(key); } catch (e) {}
+  }
+
   // Helper: Format Local Date String (YYYY-MM-DD) avoiding UTC shifts
   function getLocalDateString(dateObj = new Date()) {
     const y = dateObj.getFullYear();
@@ -2841,7 +3364,7 @@
     setupLogo();
     setupModalListeners();
     initCloudSettings();
-    loadAllApplicationData();
+    checkInitialAuthState();
   });
 
   /**
@@ -2887,13 +3410,15 @@
    */
   const LOGO_DATA_URI = 'data:image/jpeg;base64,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zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzywPjzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzwuIMNBT7zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzvj4CqIGKsMNZhl9GHzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzt10Eqqqry8sSd3yzDzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzrWgRxzzzzzx1FMP2Lzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyr2avo7DzzzzxA8P2fzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzy5VzEj/vTzzwL4PCQnzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz4BFerx8HXzyh/wC9mQ8888888888888888888888888888888888888888888888888888888888vVpRLkZeK8S95zqWq8888888888888888888888888888888888888888888888888888888888oAN/Z0rDvK9TFso/i88888888888888888888888888888888888888888888888888888888884WgqTWr7TtD6i81Hu8888888888888888888888888888888888888888888888888888888888229wW/4NaHNn+8kD+88888888888888888888888888888888888888888888888888888888888Uwu/wDE/Af8aNvMAJPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPIWlP7vPPItVvdQQ/PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPAv5XfPPPHr+eQ7PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPMSUF9PPPPEPB+PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPMfcU1PP3oQY/PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPEv8Ae39IECzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzy+raMVj/wA888888888888888888888888888888888888888888888888888888888888888888888P8a8888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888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';
   function setupLogo() {
-    const logoEl = document.getElementById('sidebarLogo');
-    if (logoEl) {
-      logoEl.src = LOGO_DATA_URI;
-      logoEl.onerror = () => {
-        logoEl.src = 'https://ui-avatars.com/api/?name=Nirman+Finance&background=174879&color=fff&rounded=true&bold=true';
-      };
-    }
+    ['sidebarLogo', 'authLogo'].forEach(id => {
+      const logoEl = document.getElementById(id);
+      if (logoEl) {
+        logoEl.src = LOGO_DATA_URI;
+        logoEl.onerror = () => {
+          logoEl.src = 'https://ui-avatars.com/api/?name=Nirman+Finance&background=174879&color=fff&rounded=true&bold=true';
+        };
+      }
+    });
   }
 
   /**
@@ -3019,62 +3544,378 @@
 
   /**
    * ============================================================================
-   * DATA COMMUNICATION LAYER (Google Apps Script + Mock Adapter for Preview)
+   * AUTHENTICATION & SESSION ENGINE + UNIFIED COMMUNICATION LAYER
    * ============================================================================
    */
-  function callBackend(functionName, args, callback, errorCallback) {
-    if (state.isGAS && google.script.run[functionName]) {
-      const runner = google.script.run
-        .withSuccessHandler(res => {
-          if (res && res.success === false) {
-            showToast(res.error || res.message || 'Server error occurred', 'error');
-            if (errorCallback) errorCallback(res.error || res.message);
-          } else {
-            if (callback) callback(res ? (res.data !== undefined ? res.data : res) : null);
-          }
-        })
-        .withFailureHandler(err => {
-          showToast(err.message || 'Operation failed', 'error');
-          if (errorCallback) errorCallback(err);
-        });
+  function getGasApiUrl() {
+    const saved = safeStorageGet(localStorage, 'NIRMAN_GAS_API_URL');
+    return (saved || (window.NIRMAN_CONFIG && window.NIRMAN_CONFIG.GAS_API_URL) || '').trim();
+  }
 
-      if (args !== undefined && args !== null) {
-        runner[functionName](args);
-      } else {
-        runner[functionName]();
-      }
+  function getAuthToken() {
+    return state.auth.token ||
+      safeStorageGet(sessionStorage, 'NIRMAN_AUTH_TOKEN') ||
+      safeStorageGet(localStorage, 'NIRMAN_AUTH_TOKEN') || '';
+  }
+
+  function saveAuthSession(sessionData, rememberMe) {
+    state.auth.token = sessionData.token || '';
+    state.auth.user = sessionData.user || null;
+    state.auth.isAuthenticated = !!state.auth.token && !!state.auth.user;
+    state.auth.rememberMe = !!rememberMe;
+
+    safeStorageSet(sessionStorage, 'NIRMAN_AUTH_TOKEN', state.auth.token);
+    if (rememberMe) {
+      safeStorageSet(localStorage, 'NIRMAN_AUTH_TOKEN', state.auth.token);
     } else {
-      const gasApiUrl = localStorage.getItem('NIRMAN_GAS_API_URL') || (window.NIRMAN_CONFIG && window.NIRMAN_CONFIG.GAS_API_URL);
-      if (gasApiUrl && gasApiUrl.trim().startsWith('http')) {
-        fetch(gasApiUrl.trim(), {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: functionName, data: args })
+      safeStorageRemove(localStorage, 'NIRMAN_AUTH_TOKEN');
+    }
+  }
+
+  function clearAuthSession() {
+    state.auth.token = '';
+    state.auth.user = null;
+    state.auth.isAuthenticated = false;
+    state.lastDashboardData = null;
+
+    safeStorageRemove(sessionStorage, 'NIRMAN_AUTH_TOKEN');
+    safeStorageRemove(localStorage, 'NIRMAN_AUTH_TOKEN');
+
+    // Wipe sensitive datasets & charts from memory
+    ['shareholders', 'deposits', 'withdrawals', 'borrowers', 'loans', 'installments', 'transactions', 'users'].forEach(k => {
+      state.data[k] = [];
+    });
+    if (state.charts.cashFlow) { state.charts.cashFlow.destroy(); state.charts.cashFlow = null; }
+    if (state.charts.loanOverview) { state.charts.loanOverview.destroy(); state.charts.loanOverview = null; }
+  }
+
+  function handleBackendResponse(res, callback, errorCallback) {
+    if (res && res.authRequired) {
+      if (state.auth.isAuthenticated) {
+        clearAuthSession();
+        showAuthGate('login', res.error || 'Session expired. Please sign in again.');
+      } else if (errorCallback) {
+        errorCallback(res.error || 'Unauthorized', res);
+      }
+      return;
+    }
+    if (res && res.success === false) {
+      const msg = res.error || res.message || 'Server error occurred';
+      if (state.auth.isAuthenticated) {
+        showToast(msg, 'error');
+      }
+      if (errorCallback) errorCallback(msg, res);
+      return;
+    }
+    if (callback) callback(res ? (res.data !== undefined ? res.data : res) : null);
+  }
+
+  function callBackend(functionName, args, callback, errorCallback) {
+    const payload = { action: functionName, data: args, authToken: getAuthToken() };
+
+    if (state.isGAS && google.script.run.handleApiRequest) {
+      google.script.run
+        .withSuccessHandler(res => handleBackendResponse(res, callback, errorCallback))
+        .withFailureHandler(err => {
+          const msg = (err && err.message) || 'Server operation failed';
+          if (state.auth.isAuthenticated) showToast(msg, 'error');
+          if (errorCallback) errorCallback(msg, err);
         })
-        .then(res => res.json())
-        .then(res => {
-          if (res && res.success === false) {
-            showToast(res.error || res.message || 'Server error occurred', 'error');
-            if (errorCallback) errorCallback(res.error || res.message);
-          } else {
-            if (callback) callback(res ? (res.data !== undefined ? res.data : res) : null);
-          }
-        })
-        .catch(err => {
-          console.warn('GAS Web App API fetch failed, falling back to local adapter:', err);
-          mockBackendDispatcher(functionName, args, callback, errorCallback);
-        });
+        .handleApiRequest(payload);
+      return;
+    }
+
+    const gasApiUrl = getGasApiUrl();
+    if (gasApiUrl && gasApiUrl.startsWith('http')) {
+      fetch(gasApiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(res => handleBackendResponse(res, callback, errorCallback))
+      .catch(err => {
+        const msg = 'Unable to reach Google Apps Script API. Check Cloud Connection URL or network.';
+        if (state.auth.isAuthenticated) showToast(msg, 'error');
+        if (errorCallback) errorCallback(msg, err);
+      });
+      return;
+    }
+
+    // Standalone / Offline Demo Mode
+    mockBackendDispatcher(functionName, args, res => {
+      handleBackendResponse(res, callback, errorCallback);
+    }, errorCallback, payload.authToken);
+  }
+
+  function showAuthError(msg) {
+    const box = document.getElementById('authErrorBox');
+    if (!box) return;
+    if (msg) {
+      box.textContent = msg;
+      box.style.display = 'flex';
+    } else {
+      box.textContent = '';
+      box.style.display = 'none';
+    }
+  }
+
+  function updateAuthModeIndicator() {
+    const badge = document.getElementById('authModeBadge');
+    const text = document.getElementById('authModeText');
+    const drawer = document.getElementById('authCloudDrawer');
+    const urlInput = document.getElementById('authGasApiUrl');
+    const gasUrl = getGasApiUrl();
+
+    if (urlInput) urlInput.value = gasUrl;
+    if (drawer) drawer.style.display = state.isGAS ? 'none' : 'block';
+
+    if (badge && text) {
+      if (state.isGAS) {
+        badge.className = 'auth-mode-pill auth-mode-live';
+        text.textContent = 'Live Mode — Native Google Apps Script';
+      } else if (gasUrl && gasUrl.startsWith('http')) {
+        badge.className = 'auth-mode-pill auth-mode-live';
+        text.textContent = 'Live Mode — Connected to Google Sheets API';
       } else {
-        // Standalone / Local Browser Mode Adapter
-        mockBackendDispatcher(functionName, args, callback, errorCallback);
+        badge.className = 'auth-mode-pill auth-mode-offline';
+        text.textContent = 'Standalone / Offline Preview Mode';
       }
     }
   }
 
+  function showAuthGate(mode, errorMsg = '') {
+    const gate = document.getElementById('authGate');
+    const app = document.getElementById('appContainer');
+    const checking = document.getElementById('authCheckingBox');
+    const loginForm = document.getElementById('authLoginForm');
+    const setupForm = document.getElementById('authSetupForm');
+
+    if (app) app.style.display = 'none';
+    if (gate) gate.style.display = 'flex';
+    updateAuthModeIndicator();
+
+    if (checking) checking.style.display = (mode === 'checking') ? 'flex' : 'none';
+    if (loginForm) loginForm.style.display = (mode === 'login') ? 'block' : 'none';
+    if (setupForm) setupForm.style.display = (mode === 'setup') ? 'block' : 'none';
+
+    showAuthError(errorMsg);
+  }
+
+  function checkInitialAuthState() {
+    showAuthGate('checking');
+    const token = getAuthToken();
+
+    if (token) {
+      callBackend('verifySession', null, res => {
+        if (res && res.user) {
+          enterAuthenticatedApp(res.user);
+        } else {
+          clearAuthSession();
+          fetchAuthStatus();
+        }
+      }, () => {
+        clearAuthSession();
+        fetchAuthStatus();
+      });
+    } else {
+      fetchAuthStatus();
+    }
+  }
+
+  function fetchAuthStatus() {
+    callBackend('getAuthStatus', null, status => {
+      if (status && status.hasUsers) {
+        showAuthGate('login');
+      } else {
+        showAuthGate('setup');
+      }
+    }, errMsg => {
+      showAuthGate('login', errMsg || 'Could not verify server security state.');
+    });
+  }
+
+  function enterAuthenticatedApp(user) {
+    state.auth.user = user;
+    state.auth.isAuthenticated = true;
+
+    const gate = document.getElementById('authGate');
+    const app = document.getElementById('appContainer');
+    if (gate) gate.style.display = 'none';
+    if (app) app.style.display = 'flex';
+
+    // Update Sidebar User Badge
+    const fullName = user.Full_Name || user.Username || 'Admin';
+    const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'NF';
+    const avEl = document.getElementById('sidebarUserAvatar');
+    const nameEl = document.getElementById('sidebarUserName');
+    const roleEl = document.getElementById('sidebarUserRole');
+    if (avEl) avEl.textContent = initials;
+    if (nameEl) nameEl.textContent = fullName;
+    if (roleEl) roleEl.textContent = `${user.Role || 'Operator'} • @${user.Username}`;
+
+    // Show/hide Admin User Access Card
+    const userAccessCard = document.getElementById('userAccessCard');
+    if (userAccessCard) {
+      userAccessCard.style.display = (user.Role === 'Admin') ? 'block' : 'none';
+    }
+
+    initCloudSettings();
+    loadAllApplicationData();
+    if (user.Role === 'Admin') {
+      loadUsersList();
+    }
+  }
+
+  function handleLoginSubmit(e) {
+    e.preventDefault();
+    showAuthError('');
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const rememberMe = document.getElementById('loginRemember').checked;
+    const btn = document.getElementById('loginSubmitBtn');
+
+    if (!username || !password) {
+      showAuthError('Please enter both username and password.');
+      return;
+    }
+
+    if (btn) btn.disabled = true;
+    callBackend('login', { Username: username, Password: password, RememberMe: rememberMe }, res => {
+      if (btn) btn.disabled = false;
+      if (res && res.token && res.user) {
+        document.getElementById('loginPassword').value = '';
+        saveAuthSession(res, rememberMe);
+        showToast(`Welcome back, ${res.user.Full_Name}!`);
+        enterAuthenticatedApp(res.user);
+      } else {
+        showAuthError('Login response was invalid.');
+      }
+    }, (errMsg, rawRes) => {
+      if (btn) btn.disabled = false;
+      if (rawRes && rawRes.setupRequired) {
+        showAuthGate('setup');
+      } else {
+        showAuthError(errMsg || 'Authentication failed.');
+      }
+    });
+  }
+
+  function handleInitialSetupSubmit(e) {
+    e.preventDefault();
+    showAuthError('');
+    const fullName = document.getElementById('setupFullName').value.trim();
+    const username = document.getElementById('setupUsername').value.trim();
+    const password = document.getElementById('setupPassword').value;
+    const confirmPass = document.getElementById('setupPasswordConfirm').value;
+    const btn = document.getElementById('setupSubmitBtn');
+
+    if (password !== confirmPass) {
+      showAuthError('Passwords do not match. Please re-enter carefully.');
+      return;
+    }
+
+    if (btn) btn.disabled = true;
+    callBackend('setupInitialAdmin', { Full_Name: fullName, Username: username, Password: password }, res => {
+      if (btn) btn.disabled = false;
+      if (res && res.token && res.user) {
+        document.getElementById('setupPassword').value = '';
+        document.getElementById('setupPasswordConfirm').value = '';
+        saveAuthSession(res, false);
+        showToast('Master Admin account created & authenticated!');
+        enterAuthenticatedApp(res.user);
+      }
+    }, errMsg => {
+      if (btn) btn.disabled = false;
+      showAuthError(errMsg || 'Initial setup failed.');
+    });
+  }
+
+  function handleLogout() {
+    const token = getAuthToken();
+    if (token) {
+      callBackend('logout', token, () => {}, () => {});
+    }
+    clearAuthSession();
+    document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+    const passInput = document.getElementById('loginPassword');
+    if (passInput) passInput.value = '';
+    showAuthGate('login');
+    showToast('Signed out securely.');
+  }
+
+  function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    if (btn) {
+      btn.style.color = isHidden ? 'var(--navy-primary)' : 'var(--text-muted)';
+    }
+  }
+
+  function updatePasswordStrength(inputId, barId, labelId) {
+    const val = (document.getElementById(inputId) && document.getElementById(inputId).value) || '';
+    const bar = document.getElementById(barId);
+    const label = document.getElementById(labelId);
+    if (!bar || !label) return;
+
+    let score = 0;
+    if (val.length >= 6) score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^a-zA-Z0-9]/.test(val)) score++;
+
+    if (!val) {
+      bar.style.width = '0%';
+      label.textContent = 'Strength: Enter at least 6 characters';
+    } else if (val.length < 6 || score <= 1) {
+      bar.style.width = '30%';
+      bar.style.background = 'var(--danger-red)';
+      label.textContent = 'Strength: Weak (use 6+ chars with numbers/symbols)';
+    } else if (score <= 3) {
+      bar.style.width = '65%';
+      bar.style.background = 'var(--warning-gold)';
+      label.textContent = 'Strength: Good';
+    } else {
+      bar.style.width = '100%';
+      bar.style.background = 'var(--green-primary)';
+      label.textContent = 'Strength: Strong';
+    }
+  }
+
+  function toggleAuthCloudConfig() {
+    const panel = document.getElementById('authCloudPanel');
+    if (panel) {
+      panel.style.display = (panel.style.display === 'none') ? 'block' : 'none';
+    }
+  }
+
+  function saveAuthGasApiUrl() {
+    const input = document.getElementById('authGasApiUrl');
+    const url = input ? input.value.trim() : '';
+    if (!url || !url.startsWith('http')) {
+      showAuthError('Please enter a valid https:// Google Apps Script Web App URL.');
+      return;
+    }
+    safeStorageSet(localStorage, 'NIRMAN_GAS_API_URL', url);
+    clearAuthSession();
+    checkInitialAuthState();
+  }
+
+  function clearAuthGasApiUrl() {
+    safeStorageRemove(localStorage, 'NIRMAN_GAS_API_URL');
+    clearAuthSession();
+    checkInitialAuthState();
+  }
+
   /**
-   * Load all core datasets
+   * Load all core datasets (Requires active authenticated session)
    */
   function loadAllApplicationData() {
+    if (!state.auth.isAuthenticated) return;
+
     callBackend('getDashboardData', null, dashData => {
       if (dashData) {
         renderDashboard(dashData);
@@ -4103,7 +4944,7 @@
 
   /**
    * ============================================================================
-   * 6. LOAN MANAGEMENT (0% Interest, Penny-Adjusted Installments)
+   * 6. LOAN MANAGEMENT (0% Interest, Validated Edit & Delete)
    * ============================================================================
    */
   function renderLoansTable(list = null) {
@@ -4113,27 +4954,43 @@
     const data = list || state.data.loans;
 
     if (data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="10" class="text-center" style="padding:2rem; color:var(--text-muted);">No loans issued</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center" style="padding:2rem; color:var(--text-muted);">No loans issued</td></tr>';
       return;
     }
 
     tbody.innerHTML = data.map(l => {
-      const isCompleted = l.Loan_Status === 'Completed';
-      const statusClass = isCompleted ? 'badge-paid' : 'badge-active';
+      const statusClass = l.Loan_Status === 'Completed' ? 'badge-paid' : (l.Loan_Status === 'Defaulted' ? 'badge-overdue' : 'badge-active');
 
       return `
       <tr>
-        <td><strong>${l.Loan_ID}</strong></td>
-        <td><strong>${l.Borrower_Name}</strong></td>
-        <td><small style="color:var(--text-muted);">${l.Borrower_Type}</small></td>
+        <td class="cell-nowrap">
+          <strong>${l.Loan_ID}</strong>
+          <div style="font-size:0.72rem; color:var(--text-light);">${l.Loan_Date ? formatDate(l.Loan_Date) : '-'}</div>
+        </td>
+        <td>
+          <strong>${l.Borrower_Name}</strong>
+          <div style="font-size:0.72rem; color:var(--text-muted);">${l.Borrower_Type}</div>
+        </td>
         <td class="tnum" style="font-weight:700; color:var(--navy-primary);">${formatBDT(l.Loan_Amount)}</td>
-        <td>${l.Duration_Months} mos</td>
-        <td class="tnum" style="font-weight:700;">${formatBDT(l.Monthly_Installment)}</td>
+        <td class="cell-nowrap">
+          <strong>${l.Duration_Months} mos</strong>
+          <div style="font-size:0.72rem; color:var(--text-light);">~${formatBDT(l.Monthly_Installment)}/mo</div>
+        </td>
         <td class="tnum" style="color:var(--green-primary); font-weight:700;">${formatBDT(l.Total_Paid)}</td>
         <td class="tnum" style="color:var(--danger-red); font-weight:700;">${formatBDT(l.Remaining_Amount)}</td>
         <td><span class="badge-status ${statusClass}">${l.Loan_Status}</span></td>
-        <td>
-          <button class="btn-action-sm" onclick="viewLoanSchedule('${l.Loan_ID}')">Schedule</button>
+        <td class="text-right">
+          <div class="action-group-inline">
+            <button class="btn-action-sm" onclick="viewLoanSchedule('${l.Loan_ID}')" title="View Schedule & Payments">Schedule</button>
+            <button class="btn-action-sm" onclick="openEditLoanModal('${l.Loan_ID}')" title="Edit Loan">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span>Edit</span>
+            </button>
+            <button class="btn-action-sm btn-danger-outline" onclick="deleteLoanRecord('${l.Loan_ID}')" title="Delete Loan & Schedule">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span>Delete</span>
+            </button>
+          </div>
         </td>
       </tr>
     `;
@@ -4154,8 +5011,27 @@
     renderLoansTable(filtered);
   }
 
+  function updateLoanLiquidityHint(oldAmount = 0) {
+    const hint = document.getElementById('loanLiquidityHint');
+    if (!hint) return;
+    const m = state.lastDashboardData && state.lastDashboardData.metrics;
+    if (m && m.netLiquidity !== undefined) {
+      const avail = Number(m.netLiquidity) + Number(oldAmount || 0);
+      hint.textContent = `Available Fund (Net Liquidity): ${formatBDT(avail)}`;
+    } else {
+      hint.textContent = '';
+    }
+  }
+
   function openLoanModal() {
     document.getElementById('loanForm').reset();
+    document.getElementById('loanEditId').value = '';
+    document.getElementById('loanModalTitle').textContent = 'Issue New Loan (0% Interest)';
+    document.getElementById('loanSubmitBtn').textContent = 'Disburse Loan';
+    document.getElementById('loanEditStatusGroup').style.display = 'none';
+    document.getElementById('loanPaidGuardHint').style.display = 'none';
+    document.getElementById('loanAmount').min = '0.01';
+
     const todayIso = getLocalDateString();
     document.getElementById('loanDate').value = todayIso;
 
@@ -4168,6 +5044,45 @@
     document.getElementById('loanFirstInstDate').value = getLocalDateString(nextMonth);
 
     populateBorrowerDropdowns();
+    updateLoanLiquidityHint(0);
+    calculateLoanInstallmentPreview();
+    openModal('loanModal');
+  }
+
+  function openEditLoanModal(loanId) {
+    const l = state.data.loans.find(x => x.Loan_ID === loanId);
+    if (!l) {
+      showToast('Loan record not found', 'error');
+      return;
+    }
+
+    document.getElementById('loanForm').reset();
+    document.getElementById('loanEditId').value = loanId;
+    document.getElementById('loanModalTitle').textContent = `Edit Loan (${loanId})`;
+    document.getElementById('loanSubmitBtn').textContent = 'Update & Validate Loan';
+    document.getElementById('loanEditStatusGroup').style.display = 'flex';
+
+    populateBorrowerDropdowns();
+    document.getElementById('loanBorrowerSelect').value = l.Borrower_ID;
+    document.getElementById('loanAmount').value = l.Loan_Amount;
+    document.getElementById('loanDuration').value = l.Duration_Months;
+    document.getElementById('loanDate').value = l.Loan_Date ? String(l.Loan_Date).split('T')[0] : getLocalDateString();
+    document.getElementById('loanFirstInstDate').value = l.First_Installment_Date ? String(l.First_Installment_Date).split('T')[0] : getLocalDateString();
+    document.getElementById('loanEditStatus').value = (l.Loan_Status === 'Defaulted') ? 'Defaulted' : 'Active';
+    document.getElementById('loanNotes').value = l.Notes || '';
+
+    const paid = Number(l.Total_Paid) || 0;
+    const guardEl = document.getElementById('loanPaidGuardHint');
+    if (paid > 0) {
+      document.getElementById('loanAmount').min = String(paid);
+      guardEl.textContent = `Already repaid: ${formatBDT(paid)} (Amount cannot be below this)`;
+      guardEl.style.display = 'block';
+    } else {
+      document.getElementById('loanAmount').min = '0.01';
+      guardEl.style.display = 'none';
+    }
+
+    updateLoanLiquidityHint(Number(l.Loan_Amount) || 0);
     calculateLoanInstallmentPreview();
     openModal('loanModal');
   }
@@ -4189,6 +5104,7 @@
 
   function handleLoanSubmit(e) {
     e.preventDefault();
+    const editId = document.getElementById('loanEditId').value;
     const bId = document.getElementById('loanBorrowerSelect').value;
     const b = state.data.borrowers.find(x => x.Borrower_ID === bId);
 
@@ -4197,20 +5113,84 @@
       return;
     }
 
+    const amt = Number(document.getElementById('loanAmount').value);
+    const dur = parseInt(document.getElementById('loanDuration').value, 10);
+    const loanDate = document.getElementById('loanDate').value;
+    const firstDate = document.getElementById('loanFirstInstDate').value;
+
+    if (!isFinite(amt) || amt <= 0) {
+      showToast('Loan amount must be greater than zero.', 'error');
+      return;
+    }
+    if (isNaN(dur) || dur < 1 || dur > 120) {
+      showToast('Duration must be between 1 and 120 months.', 'error');
+      return;
+    }
+    if (firstDate && loanDate && firstDate < loanDate) {
+      showToast('First repayment date cannot be earlier than disbursement date.', 'error');
+      return;
+    }
+
+    let oldAmt = 0;
+    if (editId) {
+      const oldLoan = state.data.loans.find(x => x.Loan_ID === editId);
+      if (oldLoan) {
+        oldAmt = Number(oldLoan.Loan_Amount) || 0;
+        const paid = Number(oldLoan.Total_Paid) || 0;
+        if (amt < paid) {
+          showToast(`Loan amount cannot be less than already repaid amount (${formatBDT(paid)})!`, 'error');
+          return;
+        }
+      }
+    }
+
+    // Warn if amount exceeds available Net Liquidity so accidental extra zeros are caught
+    const m = state.lastDashboardData && state.lastDashboardData.metrics;
+    if (m && m.netLiquidity !== undefined) {
+      const availCash = Number(m.netLiquidity) + oldAmt;
+      if (amt > availCash) {
+        if (!confirm(`Liquidity Alert:\nLoan amount (${formatBDT(amt)}) exceeds available Net Liquidity (${formatBDT(availCash)}).\n\nDo you still want to ${editId ? 'update' : 'issue'} this loan?`)) {
+          return;
+        }
+      }
+    }
+
     const payload = {
+      Loan_ID: editId || undefined,
       Borrower_ID: b.Borrower_ID,
       Borrower_Name: b.Full_Name,
       Borrower_Type: b.Borrower_Type,
-      Loan_Amount: Number(document.getElementById('loanAmount').value),
-      Duration_Months: parseInt(document.getElementById('loanDuration').value, 10),
-      Loan_Date: document.getElementById('loanDate').value,
-      First_Installment_Date: document.getElementById('loanFirstInstDate').value,
+      Loan_Amount: amt,
+      Duration_Months: dur,
+      Loan_Date: loanDate,
+      First_Installment_Date: firstDate,
+      Loan_Status: editId ? document.getElementById('loanEditStatus').value : 'Active',
       Notes: document.getElementById('loanNotes').value.trim()
     };
 
-    callBackend('addLoan', payload, res => {
+    const action = editId ? 'updateLoan' : 'addLoan';
+    callBackend(action, payload, res => {
       closeModal('loanModal');
-      showToast(res.message || 'Loan issued successfully!');
+      showToast(res.message || (editId ? 'Loan updated & validated!' : 'Loan issued successfully!'));
+      loadAllApplicationData();
+    });
+  }
+
+  function deleteLoanRecord(loanId) {
+    const l = state.data.loans.find(x => x.Loan_ID === loanId);
+    const amtStr = l ? formatBDT(l.Loan_Amount) : '';
+    const borrower = l ? l.Borrower_Name : '';
+    const paid = l ? (Number(l.Total_Paid) || 0) : 0;
+    const paidWarn = paid > 0
+      ? `\n\nWARNING: ${formatBDT(paid)} in repayments was already recorded. All associated payment receipts and installments will also be removed!`
+      : '';
+
+    if (!confirm(`Delete Loan ${loanId}?\n\nBorrower: ${borrower}\nLoan Amount: ${amtStr}\n\nThis will permanently delete this loan, its installment schedule, and reverse its ledger entry across Google Sheets.${paidWarn}`)) {
+      return;
+    }
+
+    callBackend('deleteLoan', loanId, res => {
+      showToast(res.message || `Loan ${loanId} deleted and synced across sheets!`);
       loadAllApplicationData();
     });
   }
@@ -4236,17 +5216,22 @@
       const paidAmt = Number(l.Total_Paid) || 0;
       const remaining = Number(l.Remaining_Amount) || 0;
       const progressPct = totalAmt > 0 ? Math.min(100, Math.round((paidAmt / totalAmt) * 100)) : 0;
+      const statusBadge = l.Loan_Status === 'Completed' ? 'badge-paid' : (l.Loan_Status === 'Defaulted' ? 'badge-overdue' : 'badge-active');
 
       document.getElementById('loanDetailsTitle').textContent = `Loan ${l.Loan_ID} — ${l.Borrower_Name}`;
 
       body.innerHTML = `
       <div style="background:#F8FAFD; padding:1.25rem; border-radius:1rem; border:1px solid var(--border-color); margin-bottom:1.5rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
           <div>
             <div class="eyebrow eyebrow-green">0% Interest Credit Facility</div>
             <h4 style="font-size:1.1rem; color:var(--navy-primary); font-weight:800;">${formatBDT(totalAmt)} (${l.Duration_Months} Months)</h4>
           </div>
-          <span class="badge-status ${l.Loan_Status === 'Completed' ? 'badge-paid' : 'badge-active'}">${l.Loan_Status}</span>
+          <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+            <span class="badge-status ${statusBadge}">${l.Loan_Status}</span>
+            <button class="btn-action-sm" onclick="closeModal('loanDetailsModal'); openEditLoanModal('${l.Loan_ID}')">Edit Loan</button>
+            <button class="btn-action-sm btn-danger-outline" onclick="closeModal('loanDetailsModal'); deleteLoanRecord('${l.Loan_ID}')">Delete</button>
+          </div>
         </div>
 
         <!-- Progress Bar -->
@@ -4836,8 +5821,132 @@
     });
   }
 
+  function runValidateDatabase() {
+    callBackend('validateDatabaseIntegrity', null, res => {
+      const msg = (res && typeof res.fixedShareholders === 'number')
+        ? `Sheets validated! Synced ${res.fixedShareholders} shareholder(s) & ${res.fixedLoans} loan(s).`
+        : ((res && res.message) || 'Google Sheets validated successfully!');
+      showToast(msg);
+      if (res && res.warnings && res.warnings.length) {
+        alert('Integrity Warnings:\n\n' + res.warnings.join('\n'));
+      }
+      loadAllApplicationData();
+    });
+  }
+
+  function handleChangePassword(e) {
+    e.preventDefault();
+    const curPass = document.getElementById('curPasswordInput').value;
+    const newPass = document.getElementById('newPasswordInput').value;
+    const confirmPass = document.getElementById('confirmNewPasswordInput').value;
+
+    if (newPass !== confirmPass) {
+      showToast('New passwords do not match.', 'error');
+      return;
+    }
+
+    callBackend('changePassword', { CurrentPassword: curPass, NewPassword: newPass }, res => {
+      document.getElementById('changePasswordForm').reset();
+      updatePasswordStrength('newPasswordInput', 'changeStrengthBar', 'changeStrengthLabel');
+      showToast((res && res.message) || 'Password updated securely!');
+    });
+  }
+
+  function loadUsersList() {
+    callBackend('getUsers', null, users => {
+      state.data.users = users || [];
+      renderUsersTable();
+    });
+  }
+
+  function renderUsersTable() {
+    const tbody = document.getElementById('usersTableBody');
+    if (!tbody) return;
+    const users = state.data.users || [];
+
+    if (users.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center" style="color:var(--text-muted);">No users found</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = users.map(u => {
+      const isActive = String(u.Status).toLowerCase() === 'active';
+      const isSelf = state.auth.user && state.auth.user.User_ID === u.User_ID;
+      return `
+        <tr>
+          <td>
+            <strong>${u.Full_Name}</strong>
+            <div style="font-size:0.72rem; color:var(--text-light);">@${u.Username}</div>
+          </td>
+          <td><span class="badge-status ${u.Role === 'Admin' ? 'badge-pending' : 'badge-status'}">${u.Role}</span></td>
+          <td><span class="badge-status ${isActive ? 'badge-active' : 'badge-inactive'}">${u.Status}</span></td>
+          <td><small style="color:var(--text-muted);">${u.Last_Login || 'Never'}</small></td>
+          <td class="text-right">
+            <div class="action-group-inline">
+              <button class="btn-action-sm" onclick="openResetPassModal('${u.User_ID}', '${u.Username}')" title="Reset Password">Password</button>
+              ${!isSelf ? `<button class="btn-action-sm ${isActive ? 'btn-danger-outline' : 'btn-success'}" onclick="toggleUserStatus('${u.User_ID}')">${isActive ? 'Disable' : 'Enable'}</button>` : '<span style="font-size:0.7rem; color:var(--text-light); padding:0 0.3rem;">(You)</span>'}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openAddUserModal() {
+    document.getElementById('addUserForm').reset();
+    openModal('addUserModal');
+  }
+
+  function handleCreateUserSubmit(e) {
+    e.preventDefault();
+    const payload = {
+      Full_Name: document.getElementById('newUserFullName').value.trim(),
+      Username: document.getElementById('newUserUsername').value.trim(),
+      Role: document.getElementById('newUserRole').value,
+      Password: document.getElementById('newUserPassword').value
+    };
+
+    callBackend('addUser', payload, res => {
+      closeModal('addUserModal');
+      showToast((res && res.message) || 'User created successfully!');
+      loadUsersList();
+    });
+  }
+
+  function toggleUserStatus(userId) {
+    callBackend('toggleUserStatus', { User_ID: userId }, res => {
+      showToast((res && res.message) || 'User status updated!');
+      loadUsersList();
+    });
+  }
+
+  function openResetPassModal(userId, username) {
+    document.getElementById('resetUserPassForm').reset();
+    document.getElementById('resetPassUserId').value = userId;
+    document.getElementById('resetPassUserLabel').textContent = '@' + username;
+    openModal('resetUserPassModal');
+  }
+
+  function handleAdminResetPassSubmit(e) {
+    e.preventDefault();
+    const userId = document.getElementById('resetPassUserId').value;
+    const newPass = document.getElementById('resetPassNewInput').value;
+    callBackend('resetUserPassword', { User_ID: userId, NewPassword: newPass }, res => {
+      closeModal('resetUserPassModal');
+      showToast((res && res.message) || 'Password reset successfully!');
+    });
+  }
+
+  function handleRevokeAllSessions() {
+    if (!confirm('Sign out ALL devices and invalidate every active session? You will need to sign in again.')) return;
+    callBackend('revokeAllSessions', null, () => {
+      clearAuthSession();
+      showAuthGate('login', 'All active sessions were revoked.');
+    });
+  }
+
   function initCloudSettings() {
-    const savedUrl = localStorage.getItem('NIRMAN_GAS_API_URL') || '';
+    const savedUrl = safeStorageGet(localStorage, 'NIRMAN_GAS_API_URL') || '';
     const input = document.getElementById('settingGasApiUrl');
     const badge = document.getElementById('cloudConnectionBadge');
     if (input) input.value = savedUrl;
@@ -4860,14 +5969,15 @@
     if (!input) return;
     const url = input.value.trim();
     if (url) {
-      localStorage.setItem('NIRMAN_GAS_API_URL', url);
-      showToast('Google Apps Script Web App URL saved successfully!');
+      safeStorageSet(localStorage, 'NIRMAN_GAS_API_URL', url);
+      showToast('Google Apps Script Web App URL saved! Please sign in to verify against your Sheet.');
     } else {
-      localStorage.removeItem('NIRMAN_GAS_API_URL');
+      safeStorageRemove(localStorage, 'NIRMAN_GAS_API_URL');
       showToast('API URL removed. Switched to offline demo mode.');
     }
+    clearAuthSession();
     initCloudSettings();
-    loadAllApplicationData();
+    checkInitialAuthState();
   }
 
   function testGasApiUrl() {
@@ -4954,10 +6064,138 @@
   /**
    * ============================================================================
    * LOCAL BROWSER OFFLINE / STANDALONE MOCK BACKEND ADAPTER
-   * (Allows full instant interactive testing in direct browser preview)
+   * (Full interactive parity with Auth, Validations, & Cascading CRUD)
    * ============================================================================
    */
-  function mockBackendDispatcher(fn, args, callback, errorCallback) {
+  function sha256Hex(ascii) {
+    function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
+    const mathPow = Math.pow, maxWord = mathPow(2, 32), lengthProperty = 'length';
+    let i, j, result = '';
+    const words = [], asciiBitLength = ascii[lengthProperty] * 8;
+    const hash = sha256Hex.h = sha256Hex.h || [];
+    const k = sha256Hex.k = sha256Hex.k || [];
+    let primeCounter = k[lengthProperty];
+    const isComposite = {};
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    ascii += '\x80';
+    while (ascii[lengthProperty] % 64 - 56) ascii += '\x00';
+    for (i = 0; i < ascii[lengthProperty]; i++) {
+      j = ascii.charCodeAt(i);
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words[lengthProperty]] = ((asciiBitLength / maxWord) | 0);
+    words[words[lengthProperty]] = (asciiBitLength);
+    for (j = 0; j < words[lengthProperty];) {
+      const w = words.slice(j, j += 16), oldHash = hash.slice(0);
+      for (i = 0; i < 64; i++) {
+        const w15 = w[i - 15], w2 = w[i - 2];
+        const a = hash[0], e = hash[4];
+        const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
+          (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+        const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash.unshift((temp1 + temp2) | 0);
+        hash.pop();
+        hash[4] = (hash[4] + temp1) | 0;
+      }
+      for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    for (i = 0; i < 8; i++) {
+      for (j = 3; j + 1; j--) {
+        const b = (hash[i] >> (j * 8)) & 255;
+        result += ((b < 16) ? 0 : '') + b.toString(16);
+      }
+    }
+    sha256Hex.h = [];
+    sha256Hex.k = [];
+    return result;
+  }
+
+  function mockHashPassword(pass, salt) {
+    let cur = String(pass || '');
+    for (let i = 0; i < 100; i++) {
+      cur = sha256Hex(salt + ':' + cur);
+    }
+    return cur;
+  }
+
+  function mockRandomToken() {
+    const arr = new Uint8Array(24);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(arr);
+      return Array.from(arr, b => ('0' + b.toString(16)).slice(-2)).join('');
+    }
+    return Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2);
+  }
+
+  function mockAddMonthsClamped(isoDateStr, monthsOffset) {
+    const parts = String(isoDateStr).split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return isoDateStr;
+    const totalMonths = (parts[0] * 12) + (parts[1] - 1) + monthsOffset;
+    const targetYear = Math.floor(totalMonths / 12);
+    const targetMonth = totalMonths % 12;
+    const maxDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+    const clampedDay = Math.min(parts[2], maxDay);
+    return `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+  }
+
+  function mockNextId(list, key, prefix, startNum) {
+    let max = startNum - 1;
+    (list || []).forEach(item => {
+      const val = String(item[key] || '');
+      if (val.startsWith(prefix + '-')) {
+        const n = parseInt(val.replace(prefix + '-', ''), 10);
+        if (!isNaN(n) && n > max) max = n;
+      }
+    });
+    return `${prefix}-${max + 1}`;
+  }
+
+  function mockGetLocalUsers() {
+    try {
+      const raw = safeStorageGet(localStorage, 'NIRMAN_LOCAL_USERS');
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+
+  function mockSaveLocalUsers(users) {
+    safeStorageSet(localStorage, 'NIRMAN_LOCAL_USERS', JSON.stringify(users || []));
+  }
+
+  function mockGetLocalSessions() {
+    try {
+      const raw = safeStorageGet(localStorage, 'NIRMAN_LOCAL_SESSIONS');
+      const parsed = raw ? JSON.parse(raw) : {};
+      const now = Date.now();
+      const clean = {};
+      Object.keys(parsed).forEach(k => {
+        if (parsed[k] && parsed[k].expiresAt > now) clean[k] = parsed[k];
+      });
+      return clean;
+    } catch (e) { return {}; }
+  }
+
+  function mockSaveLocalSessions(sessions) {
+    safeStorageSet(localStorage, 'NIRMAN_LOCAL_SESSIONS', JSON.stringify(sessions || {}));
+  }
+
+  function mockVerifyToken(token) {
+    if (!token) return null;
+    const sessions = mockGetLocalSessions();
+    const sess = sessions[token];
+    if (!sess || sess.expiresAt <= Date.now()) return null;
+    const users = mockGetLocalUsers();
+    const user = users.find(u => u.User_ID === sess.User_ID || u.Username.toLowerCase() === sess.Username.toLowerCase());
+    if (!user || String(user.Status).toLowerCase() !== 'active') return null;
+    return { User_ID: user.User_ID, Username: user.Username, Full_Name: user.Full_Name, Role: user.Role };
+  }
+
+  function mockBackendDispatcher(fn, args, callback, errorCallback, authToken) {
     // Check local mock state
     if (!window._mockDB) {
       window._mockDB = {
@@ -5261,7 +6499,234 @@
     const db = window._mockDB;
 
     setTimeout(() => {
+      // 1. Public Auth & Setup Endpoints (Offline Mode)
+      if (fn === 'getAuthStatus') {
+        const users = mockGetLocalUsers();
+        callback({ success: true, data: { hasUsers: users.length > 0, mode: 'LOCAL' } });
+        return;
+      }
+      if (fn === 'setupInitialAdmin') {
+        const users = mockGetLocalUsers();
+        if (users.length > 0) {
+          callback({ success: false, error: 'Master administrator already exists. Please sign in.' });
+          return;
+        }
+        const fullName = String((args && args.Full_Name) || '').trim();
+        const username = String((args && args.Username) || '').trim();
+        const password = String((args && args.Password) || '');
+        if (!fullName || !/^[a-zA-Z0-9_.-]{3,32}$/.test(username) || password.length < 6) {
+          callback({ success: false, error: 'Provide valid Full Name, Username (3-32 chars), and Password (6+ chars).' });
+          return;
+        }
+        const salt = mockRandomToken();
+        const hash = mockHashPassword(password, salt);
+        const nowStr = getLocalDateString();
+        const newUser = {
+          User_ID: 'USR-1001',
+          Username: username,
+          Full_Name: fullName,
+          Role: 'Admin',
+          Password_Salt: salt,
+          Password_Hash: hash,
+          Status: 'Active',
+          Created_At: nowStr,
+          Last_Login: nowStr
+        };
+        mockSaveLocalUsers([newUser]);
+
+        const token = mockRandomToken();
+        const sessions = mockGetLocalSessions();
+        sessions[token] = {
+          User_ID: newUser.User_ID,
+          Username: newUser.Username,
+          Full_Name: newUser.Full_Name,
+          Role: newUser.Role,
+          expiresAt: Date.now() + (8 * 60 * 60 * 1000)
+        };
+        mockSaveLocalSessions(sessions);
+        callback({
+          success: true,
+          data: {
+            token,
+            user: { User_ID: newUser.User_ID, Username: newUser.Username, Full_Name: newUser.Full_Name, Role: newUser.Role }
+          }
+        });
+        return;
+      }
+      if (fn === 'login') {
+        window._mockAuthFails = window._mockAuthFails || {};
+        const username = String((args && args.Username) || '').trim();
+        const password = String((args && args.Password) || '');
+        const remember = Boolean(args && args.RememberMe);
+        const key = username.toLowerCase();
+        const failInfo = window._mockAuthFails[key];
+        if (failInfo && failInfo.lockUntil > Date.now()) {
+          const mins = Math.ceil((failInfo.lockUntil - Date.now()) / 60000);
+          callback({ success: false, locked: true, error: `Too many failed attempts. Try again in ~${mins} minute(s).` });
+          return;
+        }
+        const users = mockGetLocalUsers();
+        if (users.length === 0) {
+          callback({ success: false, setupRequired: true, error: 'No admin account exists yet.' });
+          return;
+        }
+        const idx = users.findIndex(u => u.Username.toLowerCase() === key);
+        const user = idx !== -1 ? users[idx] : null;
+        if (!user || mockHashPassword(password, user.Password_Salt) !== user.Password_Hash) {
+          const curCount = ((failInfo && failInfo.count) || 0) + 1;
+          window._mockAuthFails[key] = { count: curCount, lockUntil: curCount >= 5 ? Date.now() + 300000 : 0 };
+          callback({
+            success: false,
+            error: curCount >= 5 ? 'Account locked for 5 minutes due to 5 failed attempts.' : `Invalid username or password (${5 - curCount} attempt(s) left).`
+          });
+          return;
+        }
+        if (String(user.Status).toLowerCase() !== 'active') {
+          callback({ success: false, error: 'This account is currently disabled.' });
+          return;
+        }
+        delete window._mockAuthFails[key];
+        user.Last_Login = new Date().toLocaleString();
+        users[idx] = user;
+        mockSaveLocalUsers(users);
+
+        const token = mockRandomToken();
+        const sessions = mockGetLocalSessions();
+        const ttl = remember ? (7 * 24 * 60 * 60 * 1000) : (8 * 60 * 60 * 1000);
+        sessions[token] = {
+          User_ID: user.User_ID,
+          Username: user.Username,
+          Full_Name: user.Full_Name,
+          Role: user.Role,
+          expiresAt: Date.now() + ttl
+        };
+        mockSaveLocalSessions(sessions);
+        callback({
+          success: true,
+          data: {
+            token,
+            user: { User_ID: user.User_ID, Username: user.Username, Full_Name: user.Full_Name, Role: user.Role }
+          }
+        });
+        return;
+      }
+      if (fn === 'logout') {
+        const tok = args || authToken;
+        const sessions = mockGetLocalSessions();
+        if (tok && sessions[tok]) {
+          delete sessions[tok];
+          mockSaveLocalSessions(sessions);
+        }
+        callback({ success: true });
+        return;
+      }
+
+      // 2. Enforce Verified Token for Protected Endpoints
+      const currentUser = mockVerifyToken(authToken);
+      if (!currentUser) {
+        callback({ success: false, authRequired: true, error: 'Session expired or unauthorized. Please sign in.' });
+        return;
+      }
+      if (fn === 'verifySession') {
+        callback({ success: true, data: { user: currentUser } });
+        return;
+      }
+      const adminOnly = ['getUsers', 'addUser', 'toggleUserStatus', 'resetUserPassword', 'revokeAllSessions', 'updateSettings', 'initializeDatabase', 'seedDemoData', 'validateDatabaseIntegrity'];
+      if (adminOnly.indexOf(fn) !== -1 && currentUser.Role !== 'Admin') {
+        callback({ success: false, error: 'Administrator privileges required for this action.' });
+        return;
+      }
+
       switch (fn) {
+        case 'changePassword': {
+          const users = mockGetLocalUsers();
+          const idx = users.findIndex(u => u.User_ID === currentUser.User_ID);
+          if (idx === -1) { callback({ success: false, error: 'User not found.' }); break; }
+          if (mockHashPassword(args.CurrentPassword, users[idx].Password_Salt) !== users[idx].Password_Hash) {
+            callback({ success: false, error: 'Current password is incorrect.' });
+            break;
+          }
+          if (!args.NewPassword || args.NewPassword.length < 6) {
+            callback({ success: false, error: 'New password must be at least 6 characters long.' });
+            break;
+          }
+          const salt = mockRandomToken();
+          users[idx].Password_Salt = salt;
+          users[idx].Password_Hash = mockHashPassword(args.NewPassword, salt);
+          mockSaveLocalUsers(users);
+          callback({ success: true, message: 'Password updated securely!' });
+          break;
+        }
+        case 'getUsers': {
+          const users = mockGetLocalUsers().map(u => ({
+            User_ID: u.User_ID,
+            Username: u.Username,
+            Full_Name: u.Full_Name,
+            Role: u.Role,
+            Status: u.Status,
+            Created_At: u.Created_At,
+            Last_Login: u.Last_Login
+          }));
+          callback({ success: true, data: users });
+          break;
+        }
+        case 'addUser': {
+          const users = mockGetLocalUsers();
+          const un = String((args && args.Username) || '').trim();
+          if (users.some(u => u.Username.toLowerCase() === un.toLowerCase())) {
+            callback({ success: false, error: `Username '${un}' already exists.` });
+            break;
+          }
+          const salt = mockRandomToken();
+          const uid = mockNextId(users, 'User_ID', 'USR', 1001);
+          users.push({
+            User_ID: uid,
+            Username: un,
+            Full_Name: args.Full_Name,
+            Role: args.Role === 'Admin' ? 'Admin' : 'Operator',
+            Password_Salt: salt,
+            Password_Hash: mockHashPassword(args.Password, salt),
+            Status: 'Active',
+            Created_At: getLocalDateString(),
+            Last_Login: 'Never'
+          });
+          mockSaveLocalUsers(users);
+          callback({ success: true, message: `User '${un}' created!` });
+          break;
+        }
+        case 'toggleUserStatus': {
+          const users = mockGetLocalUsers();
+          const idx = users.findIndex(u => u.User_ID === args.User_ID);
+          if (idx === -1) { callback({ success: false, error: 'User not found.' }); break; }
+          if (users[idx].User_ID === currentUser.User_ID) {
+            callback({ success: false, error: 'You cannot disable your own active admin account.' });
+            break;
+          }
+          const nextSt = users[idx].Status === 'Active' ? 'Disabled' : 'Active';
+          if (nextSt === 'Disabled' && users[idx].Role === 'Admin' && users.filter(u => u.Role === 'Admin' && u.Status === 'Active').length <= 1) {
+            callback({ success: false, error: 'Cannot disable the last active Administrator.' });
+            break;
+          }
+          users[idx].Status = nextSt;
+          mockSaveLocalUsers(users);
+          callback({ success: true, message: `User '${users[idx].Username}' set to ${nextSt}.` });
+          break;
+        }
+        case 'resetUserPassword': {
+          const users = mockGetLocalUsers();
+          const idx = users.findIndex(u => u.User_ID === args.User_ID);
+          if (idx === -1) { callback({ success: false, error: 'User not found.' }); break; }
+          const salt = mockRandomToken();
+          users[idx].Password_Salt = salt;
+          users[idx].Password_Hash = mockHashPassword(args.NewPassword, salt);
+          mockSaveLocalUsers(users);
+          callback({ success: true, message: `Password updated for '${users[idx].Username}'.` });
+          break;
+        }
+        case 'revokeAllSessions':
+          mockSaveLocalSessions({});
+          callback({ success: true, authRequired: true, message: 'All sessions revoked.' });
+          break;
         case 'getDashboardData': {
           let totalShareholders = db.shareholders.length;
           let totalShares = db.shareholders.reduce((s, x) => s + (Number(x.Number_Of_Shares) || 0), 0);
@@ -5562,18 +7027,30 @@
           break;
         }
         case 'getLoans':
-          callback(db.loans);
+          callback(db.loans.slice().reverse());
           break;
         case 'addLoan': {
-          const id = `LN-${4000 + db.loans.length + 1}`;
           const amt = Number(args.Loan_Amount);
           const dur = parseInt(args.Duration_Months, 10);
+          const br = db.borrowers.find(b => b.Borrower_ID === args.Borrower_ID);
+          if (!br) { callback({ success: false, error: 'Selected borrower not found.' }); break; }
+          if (!isFinite(amt) || amt <= 0) { callback({ success: false, error: 'Loan amount must be greater than zero.' }); break; }
+          if (isNaN(dur) || dur < 1 || dur > 120) { callback({ success: false, error: 'Duration must be 1 to 120 months.' }); break; }
+          if (args.First_Installment_Date && args.Loan_Date && args.First_Installment_Date < args.Loan_Date) {
+            callback({ success: false, error: 'First repayment date cannot be earlier than disbursement date.' });
+            break;
+          }
+
+          const id = mockNextId(db.loans, 'Loan_ID', 'LN', 4001);
           const reg = Math.floor(amt / dur);
           const finalInst = amt - (reg * (dur - 1));
 
           const newLoan = {
             ...args,
             Loan_ID: id,
+            Borrower_ID: br.Borrower_ID,
+            Borrower_Name: br.Full_Name,
+            Borrower_Type: br.Borrower_Type,
             Monthly_Installment: reg,
             Total_Paid: 0,
             Remaining_Amount: amt,
@@ -5581,19 +7058,16 @@
           };
           db.loans.push(newLoan);
 
-          // Schedules
-          const start = new Date(args.First_Installment_Date);
           for (let i = 1; i <= dur; i++) {
             const instId = `${id}-INS-${String(i).padStart(2, '0')}`;
-            const d = new Date(start.getFullYear(), start.getMonth() + (i - 1), start.getDate());
             const dueAmt = (i === dur) ? finalInst : reg;
             db.installments.push({
               Installment_ID: instId,
               Loan_ID: id,
-              Borrower_ID: args.Borrower_ID,
-              Borrower_Name: args.Borrower_Name,
+              Borrower_ID: br.Borrower_ID,
+              Borrower_Name: br.Full_Name,
               Installment_Number: i,
-              Due_Date: getLocalDateString(d),
+              Due_Date: mockAddMonthsClamped(args.First_Installment_Date, i - 1),
               Due_Amount: dueAmt,
               Paid_Amount: 0,
               Balance_Due: dueAmt,
@@ -5602,13 +7076,13 @@
           }
 
           db.transactions.push({
-            Transaction_ID: `TXN-${5000 + db.transactions.length + 1}`,
+            Transaction_ID: mockNextId(db.transactions, 'Transaction_ID', 'TXN', 5001),
             Date: args.Loan_Date,
             Type: 'LOAN_DISBURSEMENT',
             Category: '0% Interest Loan',
-            Entity_Type: args.Borrower_Type,
-            Entity_ID: args.Borrower_ID,
-            Entity_Name: args.Borrower_Name,
+            Entity_Type: br.Borrower_Type,
+            Entity_ID: br.Borrower_ID,
+            Entity_Name: br.Full_Name,
             Amount: amt,
             Direction: 'OUT',
             Reference_No: id,
@@ -5616,6 +7090,171 @@
           });
 
           callback({ success: true, message: `Loan ${id} created for ৳ ${amt.toLocaleString()}!` });
+          break;
+        }
+        case 'updateLoan': {
+          const loanId = String(args.Loan_ID || '').trim();
+          const idx = db.loans.findIndex(l => l.Loan_ID === loanId);
+          if (idx === -1) { callback({ success: false, error: 'Loan record not found.' }); break; }
+
+          const oldLoan = db.loans[idx];
+          const br = db.borrowers.find(b => b.Borrower_ID === args.Borrower_ID);
+          if (!br) { callback({ success: false, error: 'Selected borrower not found.' }); break; }
+
+          const amt = Number(args.Loan_Amount);
+          const dur = parseInt(args.Duration_Months, 10);
+          const totalPaid = Number(oldLoan.Total_Paid) || 0;
+          if (!isFinite(amt) || amt <= 0) { callback({ success: false, error: 'Loan amount must be positive.' }); break; }
+          if (amt < totalPaid) { callback({ success: false, error: `Amount cannot be less than already paid (৳ ${totalPaid.toLocaleString()}).` }); break; }
+          if (isNaN(dur) || dur < 1 || dur > 120) { callback({ success: false, error: 'Duration must be 1 to 120 months.' }); break; }
+          if (args.First_Installment_Date && args.Loan_Date && args.First_Installment_Date < args.Loan_Date) {
+            callback({ success: false, error: 'First repayment date cannot be earlier than disbursement date.' });
+            break;
+          }
+
+          const oldAmt = Number(oldLoan.Loan_Amount) || 0;
+          const oldDur = parseInt(oldLoan.Duration_Months, 10) || 1;
+          const oldBorrowerId = oldLoan.Borrower_ID;
+          const scheduleChanged = (Math.abs(amt - oldAmt) > 0.001) || (dur !== oldDur) || (args.First_Installment_Date !== oldLoan.First_Installment_Date);
+
+          const reg = Math.floor(amt / dur);
+          const last = amt - (reg * (dur - 1));
+          const rem = Math.max(0, amt - totalPaid);
+          const status = (rem === 0) ? 'Completed' : (args.Loan_Status === 'Defaulted' ? 'Defaulted' : 'Active');
+
+          db.loans[idx] = {
+            ...oldLoan,
+            Borrower_ID: br.Borrower_ID,
+            Borrower_Name: br.Full_Name,
+            Borrower_Type: br.Borrower_Type,
+            Loan_Amount: amt,
+            Loan_Date: args.Loan_Date,
+            Duration_Months: dur,
+            Monthly_Installment: reg,
+            First_Installment_Date: args.First_Installment_Date,
+            Remaining_Amount: rem,
+            Loan_Status: status,
+            Notes: args.Notes
+          };
+
+          if (!scheduleChanged) {
+            db.installments.forEach(ins => {
+              if (ins.Loan_ID === loanId) {
+                ins.Borrower_ID = br.Borrower_ID;
+                ins.Borrower_Name = br.Full_Name;
+              }
+            });
+          } else {
+            db.installments = db.installments.filter(ins => ins.Loan_ID !== loanId);
+            let pool = totalPaid;
+            for (let i = 1; i <= dur; i++) {
+              const dueAmt = (i === dur) ? last : reg;
+              const paidHere = Math.min(dueAmt, Math.max(0, pool));
+              pool -= paidHere;
+              const balDue = Math.max(0, dueAmt - paidHere);
+              db.installments.push({
+                Installment_ID: `${loanId}-INS-${String(i).padStart(2, '0')}`,
+                Loan_ID: loanId,
+                Borrower_ID: br.Borrower_ID,
+                Borrower_Name: br.Full_Name,
+                Installment_Number: i,
+                Due_Date: mockAddMonthsClamped(args.First_Installment_Date, i - 1),
+                Due_Amount: dueAmt,
+                Paid_Amount: paidHere,
+                Balance_Due: balDue,
+                Status: balDue === 0 ? 'Paid' : (paidHere > 0 ? 'Partially Paid' : 'Pending')
+              });
+            }
+          }
+
+          const payIds = [];
+          db.payments.forEach(p => {
+            if (p.Loan_ID === loanId) {
+              p.Borrower_ID = br.Borrower_ID;
+              p.Borrower_Name = br.Full_Name;
+              payIds.push(p.Payment_ID);
+            }
+          });
+
+          const disbTxn = db.transactions.find(t =>
+            t.Type === 'LOAN_DISBURSEMENT' &&
+            (t.Reference_No === loanId || (t.Entity_ID === oldBorrowerId && Math.abs(Number(t.Amount) - oldAmt) < 0.01))
+          );
+          if (disbTxn) {
+            disbTxn.Date = args.Loan_Date;
+            disbTxn.Entity_Type = br.Borrower_Type;
+            disbTxn.Entity_ID = br.Borrower_ID;
+            disbTxn.Entity_Name = br.Full_Name;
+            disbTxn.Amount = amt;
+            disbTxn.Reference_No = loanId;
+            disbTxn.Notes = `Disbursement of 0% interest loan for ${dur} months`;
+          }
+          db.transactions.forEach(t => {
+            if (t.Type === 'LOAN_REPAYMENT' && t.Entity_ID === oldBorrowerId && (String(t.Notes).includes(loanId) || payIds.includes(t.Reference_No))) {
+              t.Entity_Type = br.Borrower_Type;
+              t.Entity_ID = br.Borrower_ID;
+              t.Entity_Name = br.Full_Name;
+            }
+          });
+
+          callback({ success: true, message: `Loan ${loanId} updated and validated across all ledgers!` });
+          break;
+        }
+        case 'deleteLoan': {
+          const loanId = String(args || '').trim();
+          const idx = db.loans.findIndex(l => l.Loan_ID === loanId);
+          if (idx === -1) { callback({ success: false, error: 'Loan record not found.' }); break; }
+          const ln = db.loans[idx];
+          db.loans.splice(idx, 1);
+
+          db.installments = db.installments.filter(i => i.Loan_ID !== loanId);
+          const matchingPays = db.payments.filter(p => p.Loan_ID === loanId);
+          db.payments = db.payments.filter(p => p.Loan_ID !== loanId);
+
+          db.transactions = db.transactions.filter(t => {
+            if (t.Type === 'LOAN_DISBURSEMENT') {
+              return !(t.Reference_No === loanId || (t.Entity_ID === ln.Borrower_ID && Math.abs(Number(t.Amount) - Number(ln.Loan_Amount)) < 0.01 && t.Date === ln.Loan_Date));
+            }
+            if (t.Type === 'LOAN_REPAYMENT' && t.Entity_ID === ln.Borrower_ID) {
+              if (String(t.Notes).includes(loanId)) return false;
+              const matched = matchingPays.some(p => t.Reference_No === p.Payment_ID || (t.Reference_No === p.Reference_No && Math.abs(Number(t.Amount) - Number(p.Amount_Paid)) < 0.01));
+              if (matched) return false;
+            }
+            return true;
+          });
+
+          callback({ success: true, message: `Loan ${loanId} deleted and all related records synced!` });
+          break;
+        }
+        case 'validateDatabaseIntegrity': {
+          let fixedSh = 0;
+          let fixedLn = 0;
+          db.shareholders.forEach(sh => {
+            const dep = db.deposits.filter(d => d.Shareholder_ID === sh.Shareholder_ID).reduce((s, x) => s + Number(x.Amount || 0), 0);
+            const wth = db.withdrawals.filter(w => w.Shareholder_ID === sh.Shareholder_ID).reduce((s, x) => s + Number(x.Amount || 0), 0);
+            const bal = dep - wth;
+            const shares = Math.floor(Math.max(0, bal) / 1000);
+            if (sh.Total_Deposited !== dep || sh.Total_Withdrawn !== wth || sh.Available_Balance !== bal) {
+              sh.Total_Deposited = dep;
+              sh.Total_Withdrawn = wth;
+              sh.Available_Balance = bal;
+              sh.Number_Of_Shares = shares;
+              sh.Total_Share_Value = shares * 1000;
+              fixedSh++;
+            }
+          });
+          db.loans.forEach(ln => {
+            const paid = db.payments.filter(p => p.Loan_ID === ln.Loan_ID).reduce((s, x) => s + Number(x.Amount_Paid || 0), 0);
+            const rem = Math.max(0, Number(ln.Loan_Amount) - paid);
+            const st = rem === 0 ? 'Completed' : (ln.Loan_Status === 'Defaulted' ? 'Defaulted' : 'Active');
+            if (ln.Total_Paid !== paid || ln.Remaining_Amount !== rem || ln.Loan_Status !== st) {
+              ln.Total_Paid = paid;
+              ln.Remaining_Amount = rem;
+              ln.Loan_Status = st;
+              fixedLn++;
+            }
+          });
+          callback({ success: true, data: { fixedShareholders: fixedSh, fixedLoans: fixedLn, warnings: [] } });
           break;
         }
         case 'getLoanDetails': {

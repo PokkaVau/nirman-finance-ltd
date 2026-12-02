@@ -16,8 +16,11 @@
  * 8. Transactions
  * 9. Audit_Logs
  * 10. Settings
+ * 11. Users (Auth & Access Control)
  * ============================================================================
  */
+
+let CURRENT_AUTH_USER = null;
 
 // Configuration Constants
 const CONFIG = {
@@ -25,6 +28,13 @@ const CONFIG = {
   SHARE_UNIT_PRICE: 1000, // ৳ 1,000 per share
   DEFAULT_TIMEZONE: 'Asia/Dhaka',
   LOCK_TIMEOUT_MS: 20000,
+  AUTH: {
+    SESSION_HOURS: 8,
+    REMEMBER_DAYS: 7,
+    MAX_FAILED_ATTEMPTS: 5,
+    LOCKOUT_MINUTES: 5,
+    HASH_ITERATIONS: 250
+  },
   SHEET_NAMES: {
     SHAREHOLDERS: 'Shareholders',
     DEPOSITS: 'Deposits',
@@ -35,7 +45,8 @@ const CONFIG = {
     PAYMENTS: 'Loan_Payments',
     TRANSACTIONS: 'Transactions',
     AUDIT_LOGS: 'Audit_Logs',
-    SETTINGS: 'Settings'
+    SETTINGS: 'Settings',
+    USERS: 'Users'
   }
 };
 
@@ -66,105 +77,153 @@ function doPost(e) {
     } else if (e && e.parameter) {
       payload = e.parameter;
     }
-    
-    const action = payload.action;
-    const data = payload.data;
-    
-    switch (action) {
-      case 'ping':
-        responseObj = { success: true, message: 'Nirman Finance API online', timestamp: new Date().toISOString() };
-        break;
-      case 'initializeDatabase':
-        responseObj = initializeDatabase();
-        break;
-      case 'seedDemoData':
-        responseObj = seedDemoData();
-        break;
-      case 'getDashboardData':
-        responseObj = getDashboardData();
-        break;
-      case 'getShareholders':
-        responseObj = getShareholders();
-        break;
-      case 'addShareholder':
-        responseObj = addShareholder(data);
-        break;
-      case 'updateShareholder':
-        responseObj = updateShareholder(data);
-        break;
-      case 'getShareholderDetails':
-        responseObj = getShareholderDetails(data);
-        break;
-      case 'getDeposits':
-        responseObj = getDeposits();
-        break;
-      case 'addDeposit':
-        responseObj = addDeposit(data);
-        break;
-      case 'updateDeposit':
-        responseObj = updateDeposit(data);
-        break;
-      case 'deleteDeposit':
-        responseObj = deleteDeposit(data);
-        break;
-      case 'getWithdrawals':
-        responseObj = getWithdrawals();
-        break;
-      case 'addWithdrawal':
-        responseObj = addWithdrawal(data);
-        break;
-      case 'updateWithdrawal':
-        responseObj = updateWithdrawal(data);
-        break;
-      case 'deleteWithdrawal':
-        responseObj = deleteWithdrawal(data);
-        break;
-      case 'getBorrowers':
-        responseObj = getBorrowers();
-        break;
-      case 'addBorrower':
-        responseObj = addBorrower(data);
-        break;
-      case 'updateBorrower':
-        responseObj = updateBorrower(data);
-        break;
-      case 'getLoans':
-        responseObj = getLoans();
-        break;
-      case 'addLoan':
-        responseObj = addLoan(data);
-        break;
-      case 'getLoanDetails':
-        responseObj = getLoanDetails(data);
-        break;
-      case 'getInstallments':
-        responseObj = getInstallments();
-        break;
-      case 'recordInstallmentPayment':
-        responseObj = recordInstallmentPayment(data);
-        break;
-      case 'getTransactions':
-        responseObj = getTransactions(data);
-        break;
-      case 'getReportData':
-        responseObj = getReportData(data);
-        break;
-      case 'getSettings':
-        responseObj = getSettings();
-        break;
-      case 'updateSettings':
-        responseObj = updateSettings(data);
-        break;
-      default:
-        responseObj = { success: false, message: 'Unknown action: ' + action };
-        break;
-    }
+    responseObj = handleApiRequest(payload);
   } catch (err) {
     responseObj = { success: false, message: err.toString(), stack: err.stack };
   }
-  
+
   return ContentService.createTextOutput(JSON.stringify(responseObj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * Unified Auth-Gated Request Dispatcher (used by both doPost and google.script.run)
+ */
+function handleApiRequest(payload) {
+  try {
+    payload = payload || {};
+    const action = payload.action;
+    const data = payload.data;
+    const token = payload.authToken || '';
+
+    // Public Auth & Health Endpoints
+    switch (action) {
+      case 'ping':
+        return { success: true, message: 'Nirman Finance API online', timestamp: new Date().toISOString() };
+      case 'getAuthStatus':
+        return getAuthStatus();
+      case 'setupInitialAdmin':
+        return setupInitialAdmin(data);
+      case 'login':
+        return loginUser(data);
+      case 'logout':
+        return logoutUser(token);
+      default:
+        break;
+    }
+
+    // Protected Endpoints: Validate Cryptographic Session Token
+    const sessionUser = verifySessionToken_(token);
+    if (!sessionUser) {
+      return {
+        success: false,
+        authRequired: true,
+        error: 'Session expired or unauthorized. Please sign in again.'
+      };
+    }
+
+    if (action === 'verifySession') {
+      return { success: true, data: { user: sessionUser } };
+    }
+
+    // Role Guard: Admin-Only Administrative & Security Operations
+    const adminActions = [
+      'getUsers', 'addUser', 'toggleUserStatus', 'resetUserPassword',
+      'revokeAllSessions', 'updateSettings', 'initializeDatabase',
+      'seedDemoData', 'validateDatabaseIntegrity'
+    ];
+    if (adminActions.indexOf(action) !== -1 && sessionUser.Role !== 'Admin') {
+      return { success: false, error: 'Administrator privileges required for this action.' };
+    }
+
+    CURRENT_AUTH_USER = sessionUser;
+    try {
+      return executeAction_(action, data);
+    } finally {
+      CURRENT_AUTH_USER = null;
+    }
+  } catch (err) {
+    return { success: false, error: err.message || String(err) };
+  }
+}
+
+function executeAction_(action, data) {
+  switch (action) {
+    case 'initializeDatabase':
+      return initializeDatabase();
+    case 'seedDemoData':
+      return seedDemoData();
+    case 'validateDatabaseIntegrity':
+      return validateDatabaseIntegrity();
+    case 'changePassword':
+      return changeOwnPassword_(data);
+    case 'getUsers':
+      return getUsersList_();
+    case 'addUser':
+      return createUserAccount_(data);
+    case 'toggleUserStatus':
+      return toggleUserAccountStatus_(data);
+    case 'resetUserPassword':
+      return adminResetUserPassword_(data);
+    case 'revokeAllSessions':
+      return revokeAllSessions_();
+    case 'getDashboardData':
+      return getDashboardData();
+    case 'getShareholders':
+      return getShareholders();
+    case 'addShareholder':
+      return addShareholder(data);
+    case 'updateShareholder':
+      return updateShareholder(data);
+    case 'getShareholderDetails':
+      return getShareholderDetails(data);
+    case 'getDeposits':
+      return getDeposits();
+    case 'addDeposit':
+      return addDeposit(data);
+    case 'updateDeposit':
+      return updateDeposit(data);
+    case 'deleteDeposit':
+      return deleteDeposit(data);
+    case 'getWithdrawals':
+      return getWithdrawals();
+    case 'addWithdrawal':
+      return addWithdrawal(data);
+    case 'updateWithdrawal':
+      return updateWithdrawal(data);
+    case 'deleteWithdrawal':
+      return deleteWithdrawal(data);
+    case 'getBorrowers':
+      return getBorrowers();
+    case 'addBorrower':
+      return addBorrower(data);
+    case 'updateBorrower':
+      return updateBorrower(data);
+    case 'getLoans':
+      return getLoans();
+    case 'addLoan':
+      return addLoan(data);
+    case 'updateLoan':
+      return updateLoan(data);
+    case 'deleteLoan':
+      return deleteLoan(data);
+    case 'getLoanDetails':
+      return getLoanDetails(data);
+    case 'getInstallments':
+      return getInstallments();
+    case 'recordInstallmentPayment':
+      return recordInstallmentPayment(data);
+    case 'getTransactions':
+      return getTransactions(data);
+    case 'getReportData':
+      return getReportData(data);
+    case 'getSettings':
+      return getSettings();
+    case 'updateSettings':
+      return updateSettings(data);
+    default:
+      return { success: false, message: 'Unknown action: ' + action };
+  }
 }
 
 /**
@@ -288,6 +347,13 @@ function initializeDatabase() {
     {
       name: CONFIG.SHEET_NAMES.SETTINGS,
       headers: ['Setting_Key', 'Setting_Value', 'Description']
+    },
+    {
+      name: CONFIG.SHEET_NAMES.USERS,
+      headers: [
+        'User_ID', 'Username', 'Full_Name', 'Role', 'Password_Salt',
+        'Password_Hash', 'Status', 'Created_At', 'Last_Login'
+      ]
     }
   ];
 
@@ -306,17 +372,86 @@ function initializeDatabase() {
       ['CURRENCY_SYMBOL', '৳', 'Official currency symbol'],
       ['SHARE_PRICE', '1000', 'Fixed value per share in BDT'],
       ['LOAN_INTEREST_RATE', '0%', 'Fixed 0% interest loan policy'],
-      ['SYSTEM_VERSION', '2.0.0', 'Platform build version']
+      ['SYSTEM_VERSION', '2.1.0', 'Platform build version']
     ];
     defaultSettings.forEach(row => settingsSheet.appendRow(row));
   }
 
-  logAudit('INITIALIZE_DB', 'SYSTEM', 'SYS-001', 'Admin', 'Database schema initialized successfully');
+  applySheetValidationAndFormatting_(ss);
+
+  logAudit('INITIALIZE_DB', 'SYSTEM', 'SYS-001', 'Admin', 'Database schema initialized and validated successfully');
 
   return {
     success: true,
-    message: 'Database initialized successfully with all 10 standard tables and default configurations.'
+    message: 'Database initialized successfully with all 11 standard tables, validations, and corporate formatting.'
   };
+}
+
+/**
+ * Apply Google Sheets Data Validations & Number Formats
+ */
+function applySheetValidationAndFormatting_(ss) {
+  const applyListRule = (sheetName, col, values, allowInvalid) => {
+    try {
+      const sh = ss.getSheetByName(sheetName);
+      if (!sh || sh.getMaxRows() < 2) return;
+      const rule = SpreadsheetApp.newDataValidation()
+        .requireValueInList(values, true)
+        .setAllowInvalid(Boolean(allowInvalid))
+        .build();
+      sh.getRange(2, col, sh.getMaxRows() - 1, 1).setDataValidation(rule);
+    } catch (e) {}
+  };
+
+  const applyPosNumFormat = (sheetName, cols, requirePos) => {
+    try {
+      const sh = ss.getSheetByName(sheetName);
+      if (!sh || sh.getMaxRows() < 2) return;
+      const numRows = sh.getMaxRows() - 1;
+      cols.forEach(col => {
+        const range = sh.getRange(2, col, numRows, 1);
+        range.setNumberFormat('#,##0');
+        if (requirePos) {
+          const rule = SpreadsheetApp.newDataValidation()
+            .requireNumberGreaterThan(0)
+            .setAllowInvalid(false)
+            .setHelpText('Amount must be greater than zero.')
+            .build();
+          range.setDataValidation(rule);
+        }
+      });
+    } catch (e) {}
+  };
+
+  applyListRule(CONFIG.SHEET_NAMES.SHAREHOLDERS, 13, ['Active', 'Inactive'], false);
+  applyListRule(CONFIG.SHEET_NAMES.BORROWERS, 2, ['Shareholder', 'Outside Individual', 'Company / Business'], false);
+  applyListRule(CONFIG.SHEET_NAMES.BORROWERS, 10, ['Active', 'Inactive'], false);
+  applyListRule(CONFIG.SHEET_NAMES.LOANS, 12, ['Active', 'Completed', 'Defaulted'], false);
+  applyListRule(CONFIG.SHEET_NAMES.INSTALLMENTS, 10, ['Pending', 'Partially Paid', 'Paid', 'Overdue'], false);
+  applyListRule(CONFIG.SHEET_NAMES.TRANSACTIONS, 9, ['IN', 'OUT'], false);
+  applyListRule(CONFIG.SHEET_NAMES.USERS, 4, ['Admin', 'Operator'], false);
+  applyListRule(CONFIG.SHEET_NAMES.USERS, 7, ['Active', 'Disabled'], false);
+
+  applyPosNumFormat(CONFIG.SHEET_NAMES.SHAREHOLDERS, [8, 9, 10, 12], false);
+  applyPosNumFormat(CONFIG.SHEET_NAMES.DEPOSITS, [4], true);
+  applyPosNumFormat(CONFIG.SHEET_NAMES.WITHDRAWALS, [4], true);
+  applyPosNumFormat(CONFIG.SHEET_NAMES.LOANS, [5], true);
+  applyPosNumFormat(CONFIG.SHEET_NAMES.LOANS, [8, 10, 11], false);
+  applyPosNumFormat(CONFIG.SHEET_NAMES.INSTALLMENTS, [7, 8, 9], false);
+  applyPosNumFormat(CONFIG.SHEET_NAMES.PAYMENTS, [6], true);
+  applyPosNumFormat(CONFIG.SHEET_NAMES.TRANSACTIONS, [8], true);
+
+  try {
+    const lnSheet = ss.getSheetByName(CONFIG.SHEET_NAMES.LOANS);
+    if (lnSheet && lnSheet.getMaxRows() >= 2) {
+      const durRule = SpreadsheetApp.newDataValidation()
+        .requireNumberBetween(1, 120)
+        .setAllowInvalid(false)
+        .setHelpText('Duration must be between 1 and 120 months.')
+        .build();
+      lnSheet.getRange(2, 7, lnSheet.getMaxRows() - 1, 1).setDataValidation(durRule);
+    }
+  } catch (e) {}
 }
 
 /**
@@ -349,10 +484,13 @@ function logAudit(action, entity, entityId, user, details) {
     const ss = getDB();
     const sheet = ss.getSheetByName(CONFIG.SHEET_NAMES.AUDIT_LOGS);
     if (!sheet) return;
-    
+
+    const actor = (user && user !== 'Admin')
+      ? user
+      : (CURRENT_AUTH_USER ? `${CURRENT_AUTH_USER.Username} (${CURRENT_AUTH_USER.Role})` : (user || 'Admin'));
     const logId = getNextID(sheet, 'LOG', 10001);
     const now = Utilities.formatDate(new Date(), CONFIG.DEFAULT_TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
-    sheet.appendRow([logId, now, action, entity, entityId, user || 'Admin', details || '']);
+    sheet.appendRow([logId, now, action, entity, entityId, actor, details || '']);
   } catch (e) {
     Logger.log('Audit log error: ' + e.message);
   }
@@ -1282,9 +1420,130 @@ function updateBorrower(data) {
 
 /**
  * ============================================================================
- * LOAN MANAGEMENT (0% Interest, Exact Penny-Adjusted Installments)
+ * LOAN MANAGEMENT (0% Interest, Validated Across All Sheets)
  * ============================================================================
  */
+function normalizeIsoDate_(val) {
+  if (!val) return '';
+  if (val instanceof Date) {
+    return Utilities.formatDate(val, CONFIG.DEFAULT_TIMEZONE, 'yyyy-MM-dd');
+  }
+  const str = String(val).trim();
+  const match = str.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (match) return match[1];
+  const parsed = new Date(str);
+  if (!isNaN(parsed.getTime())) {
+    return Utilities.formatDate(parsed, CONFIG.DEFAULT_TIMEZONE, 'yyyy-MM-dd');
+  }
+  return '';
+}
+
+function addMonthsClamped_(isoDateStr, monthsOffset) {
+  const parts = String(isoDateStr).split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return isoDateStr;
+  const totalMonths = (parts[0] * 12) + (parts[1] - 1) + monthsOffset;
+  const targetYear = Math.floor(totalMonths / 12);
+  const targetMonth = totalMonths % 12;
+  const maxDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+  const clampedDay = Math.min(parts[2], maxDay);
+  return `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+}
+
+function validateLoanPayload_(ss, data, existingLoan) {
+  const amount = Number(data.Loan_Amount);
+  const duration = parseInt(data.Duration_Months, 10);
+  const borrowerId = String(data.Borrower_ID || '').trim();
+
+  if (!borrowerId) {
+    return { valid: false, error: 'Please select a valid borrower.' };
+  }
+  if (!isFinite(amount) || amount <= 0) {
+    return { valid: false, error: 'Loan amount must be greater than zero.' };
+  }
+  if (isNaN(duration) || duration < 1 || duration > 120) {
+    return { valid: false, error: 'Repayment duration must be between 1 and 120 months.' };
+  }
+
+  const loanDate = normalizeIsoDate_(data.Loan_Date || new Date());
+  const firstInstDate = normalizeIsoDate_(data.First_Installment_Date || loanDate);
+  if (!loanDate || !firstInstDate) {
+    return { valid: false, error: 'Valid disbursement and first repayment dates are required.' };
+  }
+  if (firstInstDate < loanDate) {
+    return { valid: false, error: 'First repayment date cannot be earlier than the loan disbursement date.' };
+  }
+
+  const brSheet = ss.getSheetByName(CONFIG.SHEET_NAMES.BORROWERS);
+  const brList = sheetToJSON(brSheet);
+  const borrower = brList.find(b => b.Borrower_ID === borrowerId);
+  if (!borrower) {
+    return { valid: false, error: 'Selected borrower does not exist in the Borrowers sheet.' };
+  }
+
+  if (existingLoan) {
+    const totalPaid = Number(existingLoan.Total_Paid) || 0;
+    if (amount < totalPaid) {
+      return {
+        valid: false,
+        error: `New loan amount (৳ ${amount.toLocaleString()}) cannot be less than already repaid amount (৳ ${totalPaid.toLocaleString()}).`
+      };
+    }
+  }
+
+  return {
+    valid: true,
+    borrower,
+    amount,
+    duration,
+    loanDate,
+    firstInstDate
+  };
+}
+
+function buildLoanScheduleRows_(loanId, borrower, amount, duration, firstInstDate, totalPaidPool, paidMeta) {
+  const reg = Math.floor(amount / duration);
+  const last = amount - (reg * (duration - 1));
+  let pool = Number(totalPaidPool) || 0;
+  const rows = [];
+
+  for (let i = 1; i <= duration; i++) {
+    const instId = `${loanId}-INS-${String(i).padStart(2, '0')}`;
+    const dueDateFormatted = addMonthsClamped_(firstInstDate, i - 1);
+    const dueAmount = (i === duration) ? last : reg;
+    const paidHere = Math.min(dueAmount, Math.max(0, pool));
+    pool -= paidHere;
+    const balanceDue = Math.max(0, dueAmount - paidHere);
+    const status = balanceDue === 0 ? 'Paid' : (paidHere > 0 ? 'Partially Paid' : 'Pending');
+
+    rows.push([
+      instId,
+      loanId,
+      borrower.Borrower_ID,
+      borrower.Full_Name,
+      i,
+      dueDateFormatted,
+      dueAmount,
+      paidHere,
+      balanceDue,
+      status,
+      paidHere > 0 && paidMeta ? (paidMeta.Payment_Date || '') : '',
+      paidHere > 0 && paidMeta ? (paidMeta.Reference_No || '') : ''
+    ]);
+  }
+  return rows;
+}
+
+function deleteMatchingRowsBottomUp_(sheet, rowsData, predicateFn) {
+  let deleted = 0;
+  for (let i = rowsData.length - 1; i >= 0; i--) {
+    if (predicateFn(rowsData[i], i)) {
+      sheet.deleteRow(i + 2);
+      deleted++;
+    }
+  }
+  return deleted;
+}
+
 function getLoans() {
   const ss = getDB();
   const sheet = ss.getSheetByName(CONFIG.SHEET_NAMES.LOANS);
@@ -1295,43 +1554,30 @@ function addLoan(data) {
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(CONFIG.LOCK_TIMEOUT_MS);
-    const amount = Number(data.Loan_Amount);
-    const duration = parseInt(data.Duration_Months, 10);
-
-    if (!amount || amount <= 0) {
-      return { success: false, error: 'Loan amount must be greater than zero.' };
-    }
-    if (!duration || duration <= 0) {
-      return { success: false, error: 'Loan duration must be at least 1 month.' };
-    }
-    if (!data.Borrower_ID || !data.Borrower_Name) {
-      return { success: false, error: 'Please select a valid borrower.' };
-    }
-
     const ss = getDB();
+    const check = validateLoanPayload_(ss, data, null);
+    if (!check.valid) {
+      return { success: false, error: check.error };
+    }
+
+    const { borrower, amount, duration, loanDate, firstInstDate } = check;
     const loanSheet = ss.getSheetByName(CONFIG.SHEET_NAMES.LOANS);
     const instSheet = ss.getSheetByName(CONFIG.SHEET_NAMES.INSTALLMENTS);
 
     const loanId = getNextID(loanSheet, 'LN', 4001);
     const now = Utilities.formatDate(new Date(), CONFIG.DEFAULT_TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
-    const loanDate = data.Loan_Date || Utilities.formatDate(new Date(), CONFIG.DEFAULT_TIMEZONE, 'yyyy-MM-dd');
-    const firstInstDateStr = data.First_Installment_Date || loanDate;
-
-    // Calculate Exact Installments
-    // Formula: Regular = Math.floor(Total / Months), Final = Total - sum(Regular * (Months-1))
     const regularInstallment = Math.floor(amount / duration);
-    const lastInstallment = amount - (regularInstallment * (duration - 1));
 
     loanSheet.appendRow([
       loanId,
-      data.Borrower_ID,
-      data.Borrower_Name,
-      data.Borrower_Type || 'Outside Individual',
+      borrower.Borrower_ID,
+      borrower.Full_Name,
+      borrower.Borrower_Type || 'Outside Individual',
       amount,
       loanDate,
       duration,
       regularInstallment,
-      firstInstDateStr,
+      firstInstDate,
       0,                  // Total_Paid
       amount,             // Remaining_Amount
       'Active',           // Loan_Status
@@ -1339,38 +1585,336 @@ function addLoan(data) {
       now
     ]);
 
-    // Generate Installment Schedule
-    const startDate = new Date(firstInstDateStr);
-    for (let i = 1; i <= duration; i++) {
-      const instId = `${loanId}-INS-${String(i).padStart(2, '0')}`;
-      const dueDate = new Date(startDate.getFullYear(), startDate.getMonth() + (i - 1), startDate.getDate());
-      const dueDateFormatted = Utilities.formatDate(dueDate, CONFIG.DEFAULT_TIMEZONE, 'yyyy-MM-dd');
-      const dueAmount = (i === duration) ? lastInstallment : regularInstallment;
-
-      instSheet.appendRow([
-        instId,
-        loanId,
-        data.Borrower_ID,
-        data.Borrower_Name,
-        i,
-        dueDateFormatted,
-        dueAmount,
-        0,                // Paid_Amount
-        dueAmount,        // Balance_Due
-        'Pending',        // Status
-        '',               // Paid_Date
-        ''                // Payment_Reference
-      ]);
+    // Generate validated installment rows cleanly in one batch write
+    const scheduleRows = buildLoanScheduleRows_(loanId, borrower, amount, duration, firstInstDate, 0, null);
+    if (scheduleRows.length > 0) {
+      const startRow = instSheet.getLastRow() + 1;
+      instSheet.getRange(startRow, 1, scheduleRows.length, 12).setValues(scheduleRows);
     }
 
     // Record Central Transaction for Loan Disbursement
-    recordTransaction('LOAN_DISBURSEMENT', '0% Interest Loan', data.Borrower_Type || 'Borrower', data.Borrower_ID, data.Borrower_Name, amount, 'OUT', loanId, `Disbursement of 0% interest loan for ${duration} months`, loanDate);
-    logAudit('CREATE_LOAN', 'Loans', loanId, 'Admin', `Disbursed ৳ ${amount} loan to ${data.Borrower_Name} for ${duration} months`);
+    recordTransaction('LOAN_DISBURSEMENT', '0% Interest Loan', borrower.Borrower_Type || 'Borrower', borrower.Borrower_ID, borrower.Full_Name, amount, 'OUT', loanId, `Disbursement of 0% interest loan for ${duration} months`, loanDate);
+    logAudit('CREATE_LOAN', 'Loans', loanId, 'Admin', `Disbursed ৳ ${amount} loan to ${borrower.Full_Name} for ${duration} months`);
 
     return {
       success: true,
-      message: `Loan ${loanId} created successfully for ৳ ${amount.toLocaleString()} with ${duration} monthly installments.`,
+      message: `Loan ${loanId} created successfully for ৳ ${amount.toLocaleString()} (${duration} months).`,
       loanId: loanId
+    };
+  } catch (err) {
+    return { success: false, error: err.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function updateLoan(data) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(CONFIG.LOCK_TIMEOUT_MS);
+    const loanId = String(data.Loan_ID || '').trim();
+    if (!loanId) {
+      return { success: false, error: 'Loan ID is required for editing.' };
+    }
+
+    const ss = getDB();
+    const loanSheet = ss.getSheetByName(CONFIG.SHEET_NAMES.LOANS);
+    const instSheet = ss.getSheetByName(CONFIG.SHEET_NAMES.INSTALLMENTS);
+    const paySheet = ss.getSheetByName(CONFIG.SHEET_NAMES.PAYMENTS);
+    const txnSheet = ss.getSheetByName(CONFIG.SHEET_NAMES.TRANSACTIONS);
+
+    const loanList = sheetToJSON(loanSheet);
+    const loanIndex = loanList.findIndex(l => l.Loan_ID === loanId);
+    if (loanIndex === -1) {
+      return { success: false, error: 'Loan record not found.' };
+    }
+
+    const oldLoan = loanList[loanIndex];
+    const check = validateLoanPayload_(ss, data, oldLoan);
+    if (!check.valid) {
+      return { success: false, error: check.error };
+    }
+
+    const { borrower, amount, duration, loanDate, firstInstDate } = check;
+    const oldAmount = Number(oldLoan.Loan_Amount) || 0;
+    const oldDuration = parseInt(oldLoan.Duration_Months, 10) || 1;
+    const oldBorrowerId = oldLoan.Borrower_ID;
+    const oldFirstInstDate = normalizeIsoDate_(oldLoan.First_Installment_Date);
+    const totalPaid = Number(oldLoan.Total_Paid) || 0;
+
+    const regularInstallment = Math.floor(amount / duration);
+    const newRemaining = Math.max(0, amount - totalPaid);
+    const requestedStatus = (data.Loan_Status === 'Defaulted') ? 'Defaulted' : 'Active';
+    const newStatus = (newRemaining === 0) ? 'Completed' : requestedStatus;
+    const newNotes = (data.Notes !== undefined) ? String(data.Notes) : (oldLoan.Notes || '');
+
+    // Update Loans row (columns 2..13) in one atomic range write
+    const loanRow = loanIndex + 2;
+    loanSheet.getRange(loanRow, 2, 1, 12).setValues([[
+      borrower.Borrower_ID,
+      borrower.Full_Name,
+      borrower.Borrower_Type || 'Outside Individual',
+      amount,
+      loanDate,
+      duration,
+      regularInstallment,
+      firstInstDate,
+      totalPaid,
+      newRemaining,
+      newStatus,
+      newNotes
+    ]]);
+
+    // Sync Loan_Installments
+    const instList = sheetToJSON(instSheet);
+    const loanInstCount = instList.filter(i => i.Loan_ID === loanId).length;
+    const scheduleChanged = (Math.abs(amount - oldAmount) > 0.001) ||
+      (duration !== oldDuration) ||
+      (firstInstDate !== oldFirstInstDate) ||
+      loanInstCount === 0;
+
+    const payList = sheetToJSON(paySheet);
+    const loanPayments = payList.filter(p => p.Loan_ID === loanId);
+
+    if (!scheduleChanged) {
+      // Only Borrower/Loan_Date/Notes changed: update Borrower_ID & Borrower_Name in place
+      if (oldBorrowerId !== borrower.Borrower_ID || oldLoan.Borrower_Name !== borrower.Full_Name) {
+        instList.forEach((ins, idx) => {
+          if (ins.Loan_ID === loanId) {
+            instSheet.getRange(idx + 2, 3, 1, 2).setValues([[borrower.Borrower_ID, borrower.Full_Name]]);
+          }
+        });
+      }
+    } else {
+      // Delete existing installments bottom-to-top and regenerate validated schedule preserving Total_Paid
+      deleteMatchingRowsBottomUp_(instSheet, instList, ins => ins.Loan_ID === loanId);
+      const latestPay = loanPayments.length > 0 ? loanPayments[loanPayments.length - 1] : null;
+      const newSchedule = buildLoanScheduleRows_(loanId, borrower, amount, duration, firstInstDate, totalPaid, latestPay);
+      if (newSchedule.length > 0) {
+        const startRow = instSheet.getLastRow() + 1;
+        instSheet.getRange(startRow, 1, newSchedule.length, 12).setValues(newSchedule);
+      }
+    }
+
+    // Sync Borrower info on Loan_Payments rows
+    if (oldBorrowerId !== borrower.Borrower_ID || oldLoan.Borrower_Name !== borrower.Full_Name) {
+      payList.forEach((p, idx) => {
+        if (p.Loan_ID === loanId) {
+          paySheet.getRange(idx + 2, 3, 1, 2).setValues([[borrower.Borrower_ID, borrower.Full_Name]]);
+        }
+      });
+    }
+
+    // Sync Central Transactions Ledger (LOAN_DISBURSEMENT and linked LOAN_REPAYMENT entries)
+    const txnList = sheetToJSON(txnSheet);
+    const disbTxnIdx = txnList.findIndex(t =>
+      t.Type === 'LOAN_DISBURSEMENT' &&
+      (String(t.Reference_No).trim() === loanId ||
+        (t.Entity_ID === oldBorrowerId && Math.abs(Number(t.Amount) - oldAmount) < 0.01))
+    );
+    if (disbTxnIdx !== -1) {
+      const tRow = disbTxnIdx + 2;
+      txnSheet.getRange(tRow, 2).setValue(loanDate);
+      txnSheet.getRange(tRow, 5, 1, 4).setValues([[
+        borrower.Borrower_Type || 'Borrower',
+        borrower.Borrower_ID,
+        borrower.Full_Name,
+        amount
+      ]]);
+      txnSheet.getRange(tRow, 10, 1, 2).setValues([[
+        loanId,
+        `Disbursement of 0% interest loan for ${duration} months`
+      ]]);
+    } else {
+      recordTransaction('LOAN_DISBURSEMENT', '0% Interest Loan', borrower.Borrower_Type || 'Borrower', borrower.Borrower_ID, borrower.Full_Name, amount, 'OUT', loanId, `Disbursement of 0% interest loan for ${duration} months`, loanDate);
+    }
+
+    if (oldBorrowerId !== borrower.Borrower_ID || oldLoan.Borrower_Name !== borrower.Full_Name) {
+      const paymentKeys = loanPayments.map(p => String(p.Payment_ID || '').trim());
+      txnList.forEach((t, idx) => {
+        if (
+          t.Type === 'LOAN_REPAYMENT' &&
+          t.Entity_ID === oldBorrowerId &&
+          (String(t.Notes).indexOf(loanId) !== -1 || paymentKeys.indexOf(String(t.Reference_No).trim()) !== -1)
+        ) {
+          txnSheet.getRange(idx + 2, 5, 1, 3).setValues([[
+            borrower.Borrower_Type || 'Borrower',
+            borrower.Borrower_ID,
+            borrower.Full_Name
+          ]]);
+        }
+      });
+    }
+
+    logAudit(
+      'UPDATE_LOAN',
+      'Loans',
+      loanId,
+      'Admin',
+      `Updated loan ${loanId}: ${oldLoan.Borrower_Name} (৳ ${oldAmount}) -> ${borrower.Full_Name} (৳ ${amount}, ${duration} mos)`
+    );
+
+    return {
+      success: true,
+      message: `Loan ${loanId} updated and validated across Loans, Schedules & Ledger!`
+    };
+  } catch (err) {
+    return { success: false, error: err.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function deleteLoan(loanId) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(CONFIG.LOCK_TIMEOUT_MS);
+    const targetId = String(loanId || '').trim();
+    if (!targetId) return { success: false, error: 'Loan ID is required.' };
+
+    const ss = getDB();
+    const loanSheet = ss.getSheetByName(CONFIG.SHEET_NAMES.LOANS);
+    const instSheet = ss.getSheetByName(CONFIG.SHEET_NAMES.INSTALLMENTS);
+    const paySheet = ss.getSheetByName(CONFIG.SHEET_NAMES.PAYMENTS);
+    const txnSheet = ss.getSheetByName(CONFIG.SHEET_NAMES.TRANSACTIONS);
+
+    const loanList = sheetToJSON(loanSheet);
+    const loanIndex = loanList.findIndex(l => l.Loan_ID === targetId);
+    if (loanIndex === -1) {
+      return { success: false, error: 'Loan record not found.' };
+    }
+
+    const loan = loanList[loanIndex];
+    const loanAmount = Number(loan.Loan_Amount) || 0;
+    const borrowerId = loan.Borrower_ID;
+    const loanDateIso = normalizeIsoDate_(loan.Loan_Date);
+
+    // 1. Delete Loan row
+    loanSheet.deleteRow(loanIndex + 2);
+
+    // 2. Cascade delete Loan_Installments (bottom-to-top)
+    const instList = sheetToJSON(instSheet);
+    const deletedInst = deleteMatchingRowsBottomUp_(instSheet, instList, ins => ins.Loan_ID === targetId);
+
+    // 3. Collect and delete Loan_Payments (bottom-to-top)
+    const payList = sheetToJSON(paySheet);
+    const matchingPays = payList.filter(p => p.Loan_ID === targetId);
+    const deletedPays = deleteMatchingRowsBottomUp_(paySheet, payList, p => p.Loan_ID === targetId);
+
+    // 4. Cascade delete matching Disbursement & Repayment entries in Transactions
+    const txnList = sheetToJSON(txnSheet);
+    deleteMatchingRowsBottomUp_(txnSheet, txnList, t => {
+      if (t.Type === 'LOAN_DISBURSEMENT') {
+        return String(t.Reference_No).trim() === targetId ||
+          (t.Entity_ID === borrowerId && Math.abs(Number(t.Amount) - loanAmount) < 0.01 && normalizeIsoDate_(t.Date) === loanDateIso);
+      }
+      if (t.Type === 'LOAN_REPAYMENT' && t.Entity_ID === borrowerId) {
+        if (String(t.Notes).indexOf(targetId) !== -1) return true;
+        return matchingPays.some(p =>
+          (String(p.Payment_ID).trim() && String(t.Reference_No).trim() === String(p.Payment_ID).trim()) ||
+          (String(p.Reference_No).trim() && String(t.Reference_No).trim() === String(p.Reference_No).trim() && Math.abs(Number(t.Amount) - Number(p.Amount_Paid)) < 0.01)
+        );
+      }
+      return false;
+    });
+
+    logAudit(
+      'DELETE_LOAN',
+      'Loans',
+      targetId,
+      'Admin',
+      `Deleted loan ${targetId} (৳ ${loanAmount}) for ${loan.Borrower_Name} with ${deletedInst} installments and ${deletedPays} payment receipts`
+    );
+
+    return {
+      success: true,
+      message: `Loan ${targetId} deleted. Removed ${deletedInst} schedule rows, ${deletedPays} payment receipts & synced ledger.`
+    };
+  } catch (err) {
+    return { success: false, error: err.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Full Cross-Sheet Integrity Validation & Synchronization Utility
+ */
+function validateDatabaseIntegrity() {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(CONFIG.LOCK_TIMEOUT_MS);
+    const ss = getDB();
+    initializeDatabase();
+
+    const shSheet = ss.getSheetByName(CONFIG.SHEET_NAMES.SHAREHOLDERS);
+    const depList = sheetToJSON(ss.getSheetByName(CONFIG.SHEET_NAMES.DEPOSITS));
+    const wthList = sheetToJSON(ss.getSheetByName(CONFIG.SHEET_NAMES.WITHDRAWALS));
+    const loanSheet = ss.getSheetByName(CONFIG.SHEET_NAMES.LOANS);
+    const loanList = sheetToJSON(loanSheet);
+    const instList = sheetToJSON(ss.getSheetByName(CONFIG.SHEET_NAMES.INSTALLMENTS));
+    const payList = sheetToJSON(ss.getSheetByName(CONFIG.SHEET_NAMES.PAYMENTS));
+
+    let fixedShareholders = 0;
+    let fixedLoans = 0;
+    const warnings = [];
+
+    // 1. Validate & sync Shareholders from Deposits + Withdrawals
+    const shList = sheetToJSON(shSheet);
+    shList.forEach((sh, idx) => {
+      const calcDep = depList.filter(d => d.Shareholder_ID === sh.Shareholder_ID).reduce((s, d) => s + (Number(d.Amount) || 0), 0);
+      const calcWth = wthList.filter(w => w.Shareholder_ID === sh.Shareholder_ID).reduce((s, w) => s + (Number(w.Amount) || 0), 0);
+      const effDep = depList.length > 0 ? calcDep : (Number(sh.Total_Deposited) || 0);
+      const effWth = wthList.length > 0 ? calcWth : (Number(sh.Total_Withdrawn) || 0);
+      const calcBal = effDep - effWth;
+      const calcShares = Math.floor(Math.max(0, calcBal) / CONFIG.SHARE_UNIT_PRICE);
+      const calcShareVal = calcShares * CONFIG.SHARE_UNIT_PRICE;
+
+      if (
+        Number(sh.Total_Deposited) !== effDep ||
+        Number(sh.Total_Withdrawn) !== effWth ||
+        Number(sh.Available_Balance) !== calcBal ||
+        Number(sh.Number_Of_Shares) !== calcShares
+      ) {
+        const r = idx + 2;
+        shSheet.getRange(r, 8, 1, 5).setValues([[effDep, effWth, calcBal, calcShares, calcShareVal]]);
+        fixedShareholders++;
+      }
+    });
+
+    // 2. Validate & sync Loans from Payments / Installments
+    const validLoanIds = {};
+    loanList.forEach((ln, idx) => {
+      validLoanIds[ln.Loan_ID] = true;
+      const loanAmt = Number(ln.Loan_Amount) || 0;
+      const paySum = payList.filter(p => p.Loan_ID === ln.Loan_ID).reduce((s, p) => s + (Number(p.Amount_Paid) || 0), 0);
+      const instSum = instList.filter(i => i.Loan_ID === ln.Loan_ID).reduce((s, i) => s + (Number(i.Paid_Amount) || 0), 0);
+      const calcPaid = paySum > 0 ? paySum : (instSum > 0 ? instSum : (Number(ln.Total_Paid) || 0));
+      const calcRem = Math.max(0, loanAmt - calcPaid);
+      const calcStatus = (calcRem === 0 && loanAmt > 0) ? 'Completed' : (ln.Loan_Status === 'Defaulted' ? 'Defaulted' : 'Active');
+
+      if (
+        Number(ln.Total_Paid) !== calcPaid ||
+        Number(ln.Remaining_Amount) !== calcRem ||
+        ln.Loan_Status !== calcStatus
+      ) {
+        loanSheet.getRange(idx + 2, 10, 1, 3).setValues([[calcPaid, calcRem, calcStatus]]);
+        fixedLoans++;
+      }
+    });
+
+    // 3. Check for orphan installments or payments
+    const orphanInsts = instList.filter(i => !validLoanIds[i.Loan_ID]).length;
+    const orphanPays = payList.filter(p => !validLoanIds[p.Loan_ID]).length;
+    if (orphanInsts > 0) warnings.push(`${orphanInsts} orphaned installment row(s) without parent Loan ID.`);
+    if (orphanPays > 0) warnings.push(`${orphanPays} orphaned payment row(s) without parent Loan ID.`);
+
+    logAudit('VALIDATE_DB', 'SYSTEM', 'SYS-VAL', 'Admin', `Validated sheets: fixed ${fixedShareholders} shareholders, ${fixedLoans} loans; warnings=${warnings.length}`);
+
+    return {
+      success: true,
+      message: `Google Sheets validated! Synced ${fixedShareholders} shareholder(s) & ${fixedLoans} loan(s).${warnings.length ? ' Warnings: ' + warnings.join(' ') : ' Zero integrity errors.'}`,
+      data: { fixedShareholders, fixedLoans, warnings }
     };
   } catch (err) {
     return { success: false, error: err.message };
@@ -1906,4 +2450,551 @@ function seedDemoData() {
   }
 
   return { success: true, message: 'Demo data seeded successfully with realistic Bangladeshi corporate financial records!' };
+}
+
+/**
+ * ============================================================================
+ * SECURE AUTHENTICATION & ACCESS CONTROL ENGINE
+ * (Salted Iterated SHA-256, Cryptographic Tokens, Brute-Force Lockout)
+ * ============================================================================
+ */
+function ensureUsersSheet_(ss) {
+  return getOrCreateSheet(ss, CONFIG.SHEET_NAMES.USERS, [
+    'User_ID', 'Username', 'Full_Name', 'Role', 'Password_Salt',
+    'Password_Hash', 'Status', 'Created_At', 'Last_Login'
+  ]);
+}
+
+function bytesToHex_(bytes) {
+  return bytes.map(b => ('0' + (b & 0xFF).toString(16)).slice(-2)).join('');
+}
+
+function hashPassword_(password, salt) {
+  let digest = String(password || '');
+  const iterations = (CONFIG.AUTH && CONFIG.AUTH.HASH_ITERATIONS) || 250;
+  for (let i = 0; i < iterations; i++) {
+    const raw = Utilities.computeDigest(
+      Utilities.DigestAlgorithm.SHA_256,
+      salt + ':' + digest,
+      Utilities.Charset.UTF_8
+    );
+    digest = bytesToHex_(raw);
+  }
+  return digest;
+}
+
+function constantTimeEqual_(a, b) {
+  const s1 = String(a || '');
+  const s2 = String(b || '');
+  let diff = s1.length ^ s2.length;
+  const maxLen = Math.max(s1.length, s2.length);
+  for (let i = 0; i < maxLen; i++) {
+    const c1 = i < s1.length ? s1.charCodeAt(i) : 0;
+    const c2 = i < s2.length ? s2.charCodeAt(i) : 0;
+    diff |= (c1 ^ c2);
+  }
+  return diff === 0;
+}
+
+function checkLoginRateLimit_(usernameKey) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const raw = cache.get('AUTH_FAIL_' + usernameKey);
+    if (!raw) return { blocked: false };
+    const info = JSON.parse(raw);
+    const now = Date.now();
+    if (info.lockUntilMs && info.lockUntilMs > now) {
+      const remSec = Math.ceil((info.lockUntilMs - now) / 1000);
+      return { blocked: true, remainingSeconds: remSec };
+    }
+    return { blocked: false };
+  } catch (e) {
+    return { blocked: false };
+  }
+}
+
+function recordFailedLogin_(usernameKey) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const key = 'AUTH_FAIL_' + usernameKey;
+    const raw = cache.get(key);
+    const info = raw ? JSON.parse(raw) : { count: 0, lockUntilMs: 0 };
+    info.count = (info.count || 0) + 1;
+    const maxAttempts = (CONFIG.AUTH && CONFIG.AUTH.MAX_FAILED_ATTEMPTS) || 5;
+    const lockMin = (CONFIG.AUTH && CONFIG.AUTH.LOCKOUT_MINUTES) || 5;
+    if (info.count >= maxAttempts) {
+      info.lockUntilMs = Date.now() + (lockMin * 60 * 1000);
+    }
+    cache.put(key, JSON.stringify(info), lockMin * 60 + 60);
+    return info;
+  } catch (e) {
+    return { count: 1 };
+  }
+}
+
+function clearLoginFailures_(usernameKey) {
+  try {
+    CacheService.getScriptCache().remove('AUTH_FAIL_' + usernameKey);
+  } catch (e) {}
+}
+
+function getStoredSessions_() {
+  try {
+    const raw = PropertiesService.getScriptProperties().getProperty('NIRMAN_AUTH_SESSIONS');
+    const parsed = raw ? JSON.parse(raw) : {};
+    const now = Date.now();
+    const clean = {};
+    Object.keys(parsed).forEach(tok => {
+      if (parsed[tok] && parsed[tok].expiresAt > now) {
+        clean[tok] = parsed[tok];
+      }
+    });
+    return clean;
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveStoredSessions_(sessionsMap) {
+  try {
+    // Keep up to 20 most recent active sessions so property size stays small
+    const entries = Object.keys(sessionsMap).map(k => ({ k, v: sessionsMap[k] }))
+      .sort((a, b) => (b.v.createdAt || 0) - (a.v.createdAt || 0))
+      .slice(0, 20);
+    const trimmed = {};
+    entries.forEach(item => { trimmed[item.k] = item.v; });
+    PropertiesService.getScriptProperties().setProperty('NIRMAN_AUTH_SESSIONS', JSON.stringify(trimmed));
+  } catch (e) {}
+}
+
+function createSession_(userRow, rememberMe) {
+  const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  const now = Date.now();
+  const ttlMs = rememberMe
+    ? (((CONFIG.AUTH && CONFIG.AUTH.REMEMBER_DAYS) || 7) * 24 * 60 * 60 * 1000)
+    : (((CONFIG.AUTH && CONFIG.AUTH.SESSION_HOURS) || 8) * 60 * 60 * 1000);
+
+  const sessionObj = {
+    User_ID: userRow.User_ID,
+    Username: userRow.Username,
+    Full_Name: userRow.Full_Name,
+    Role: userRow.Role || 'Operator',
+    createdAt: now,
+    expiresAt: now + ttlMs
+  };
+
+  try {
+    const cacheTtlSec = Math.min(21600, Math.floor(ttlMs / 1000));
+    CacheService.getScriptCache().put('AUTH_TOK_' + token, JSON.stringify(sessionObj), cacheTtlSec);
+  } catch (e) {}
+
+  const sessions = getStoredSessions_();
+  sessions[token] = sessionObj;
+  saveStoredSessions_(sessions);
+
+  return {
+    token,
+    expiresAt: sessionObj.expiresAt,
+    user: {
+      User_ID: sessionObj.User_ID,
+      Username: sessionObj.Username,
+      Full_Name: sessionObj.Full_Name,
+      Role: sessionObj.Role
+    }
+  };
+}
+
+function verifySessionToken_(token) {
+  const tok = String(token || '').trim();
+  if (!tok || tok.length < 16) return null;
+
+  let session = null;
+  try {
+    const cached = CacheService.getScriptCache().get('AUTH_TOK_' + tok);
+    if (cached) session = JSON.parse(cached);
+  } catch (e) {}
+
+  if (!session) {
+    const sessions = getStoredSessions_();
+    session = sessions[tok] || null;
+    if (session && session.expiresAt > Date.now()) {
+      try {
+        CacheService.getScriptCache().put('AUTH_TOK_' + tok, JSON.stringify(session), 3600);
+      } catch (e) {}
+    }
+  }
+
+  if (!session || !session.expiresAt || session.expiresAt <= Date.now()) {
+    return null;
+  }
+
+  // Ensure user still exists and remains Active in Google Sheet
+  try {
+    const ss = getDB();
+    const usersSheet = ensureUsersSheet_(ss);
+    const users = sheetToJSON(usersSheet);
+    const matched = users.find(u => u.User_ID === session.User_ID || String(u.Username).toLowerCase() === String(session.Username).toLowerCase());
+    if (!matched || String(matched.Status).toLowerCase() !== 'active') {
+      invalidateSession_(tok);
+      return null;
+    }
+    return {
+      User_ID: matched.User_ID,
+      Username: matched.Username,
+      Full_Name: matched.Full_Name,
+      Role: matched.Role || 'Operator'
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+function invalidateSession_(token) {
+  const tok = String(token || '').trim();
+  if (!tok) return;
+  try {
+    CacheService.getScriptCache().remove('AUTH_TOK_' + tok);
+  } catch (e) {}
+  const sessions = getStoredSessions_();
+  if (sessions[tok]) {
+    delete sessions[tok];
+    saveStoredSessions_(sessions);
+  }
+}
+
+function getAuthStatus() {
+  try {
+    const ss = getDB();
+    const usersSheet = ensureUsersSheet_(ss);
+    const users = sheetToJSON(usersSheet);
+    return {
+      success: true,
+      data: {
+        hasUsers: users.length > 0,
+        mode: 'GAS'
+      }
+    };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+function setupInitialAdmin(data) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(CONFIG.LOCK_TIMEOUT_MS);
+    const ss = getDB();
+    const usersSheet = ensureUsersSheet_(ss);
+    const existing = sheetToJSON(usersSheet);
+
+    if (existing.length > 0) {
+      return { success: false, error: 'Master administrator already exists. Please sign in.' };
+    }
+
+    const fullName = String((data && data.Full_Name) || '').trim();
+    const username = String((data && data.Username) || '').trim();
+    const password = String((data && data.Password) || '');
+
+    if (!fullName) return { success: false, error: 'Full Name is required.' };
+    if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) {
+      return { success: false, error: 'Username must be 3-32 characters (letters, numbers, dot, underscore, hyphen).' };
+    }
+    if (password.length < 6) {
+      return { success: false, error: 'Password must be at least 6 characters long.' };
+    }
+
+    const userId = getNextID(usersSheet, 'USR', 1001);
+    const salt = Utilities.getUuid().replace(/-/g, '');
+    const hash = hashPassword_(password, salt);
+    const now = Utilities.formatDate(new Date(), CONFIG.DEFAULT_TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
+
+    usersSheet.appendRow([
+      userId, username, fullName, 'Admin', salt, hash, 'Active', now, now
+    ]);
+
+    logAudit('ADMIN_SETUP', 'Users', userId, username, `Initial Master Admin account '${username}' created`);
+
+    const sessionData = createSession_({ User_ID: userId, Username: username, Full_Name: fullName, Role: 'Admin' }, false);
+    return { success: true, message: 'Master Admin account created successfully!', data: sessionData };
+  } catch (err) {
+    return { success: false, error: err.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function loginUser(data) {
+  try {
+    const username = String((data && data.Username) || '').trim();
+    const password = String((data && data.Password) || '');
+    const rememberMe = Boolean(data && data.RememberMe);
+
+    if (!username || !password) {
+      return { success: false, error: 'Username and password are required.' };
+    }
+
+    const usernameKey = username.toLowerCase();
+    const rate = checkLoginRateLimit_(usernameKey);
+    if (rate.blocked) {
+      const mins = Math.ceil(rate.remainingSeconds / 60);
+      return {
+        success: false,
+        locked: true,
+        remainingSeconds: rate.remainingSeconds,
+        error: `Too many failed login attempts. Try again in ~${mins} minute(s).`
+      };
+    }
+
+    const ss = getDB();
+    const usersSheet = ensureUsersSheet_(ss);
+    const users = sheetToJSON(usersSheet);
+
+    if (users.length === 0) {
+      return { success: false, setupRequired: true, error: 'No admin account exists yet. Complete initial setup.' };
+    }
+
+    const userIdx = users.findIndex(u => String(u.Username || '').trim().toLowerCase() === usernameKey);
+    if (userIdx === -1) {
+      recordFailedLogin_(usernameKey);
+      return { success: false, error: 'Invalid username or password.' };
+    }
+
+    const userRow = users[userIdx];
+    if (String(userRow.Status).toLowerCase() !== 'active') {
+      return { success: false, error: 'This account is currently disabled. Contact an Administrator.' };
+    }
+
+    const computedHash = hashPassword_(password, String(userRow.Password_Salt || ''));
+    if (!constantTimeEqual_(computedHash, String(userRow.Password_Hash || ''))) {
+      const info = recordFailedLogin_(usernameKey);
+      logAudit('LOGIN_FAILED', 'Users', userRow.User_ID, username, `Failed password attempt #${info.count}`);
+      const maxAttempts = (CONFIG.AUTH && CONFIG.AUTH.MAX_FAILED_ATTEMPTS) || 5;
+      if (info.count >= maxAttempts) {
+        return {
+          success: false,
+          locked: true,
+          error: `Account temporarily locked after ${maxAttempts} failed attempts. Please wait ${(CONFIG.AUTH && CONFIG.AUTH.LOCKOUT_MINUTES) || 5} minutes.`
+        };
+      }
+      return {
+        success: false,
+        error: `Invalid username or password (${maxAttempts - info.count} attempt(s) remaining before temporary lock).`
+      };
+    }
+
+    clearLoginFailures_(usernameKey);
+
+    // Update Last_Login timestamp
+    const now = Utilities.formatDate(new Date(), CONFIG.DEFAULT_TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
+    usersSheet.getRange(userIdx + 2, 9).setValue(now);
+
+    const sessionData = createSession_(userRow, rememberMe);
+    logAudit('LOGIN_SUCCESS', 'Users', userRow.User_ID, `${userRow.Username} (${userRow.Role})`, 'Authenticated session started');
+
+    return { success: true, message: `Welcome back, ${userRow.Full_Name}!`, data: sessionData };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+function logoutUser(token) {
+  try {
+    const user = verifySessionToken_(token);
+    invalidateSession_(token);
+    if (user) {
+      logAudit('LOGOUT', 'Users', user.User_ID, `${user.Username} (${user.Role})`, 'Signed out of session');
+    }
+    return { success: true, message: 'Signed out securely.' };
+  } catch (e) {
+    return { success: true };
+  }
+}
+
+function changeOwnPassword_(data) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(CONFIG.LOCK_TIMEOUT_MS);
+    if (!CURRENT_AUTH_USER) return { success: false, authRequired: true, error: 'Not authenticated.' };
+
+    const currentPass = String((data && data.CurrentPassword) || '');
+    const newPass = String((data && data.NewPassword) || '');
+    if (newPass.length < 6) {
+      return { success: false, error: 'New password must be at least 6 characters long.' };
+    }
+
+    const ss = getDB();
+    const usersSheet = ensureUsersSheet_(ss);
+    const users = sheetToJSON(usersSheet);
+    const idx = users.findIndex(u => u.User_ID === CURRENT_AUTH_USER.User_ID);
+    if (idx === -1) return { success: false, error: 'User record not found.' };
+
+    const u = users[idx];
+    const oldHash = hashPassword_(currentPass, String(u.Password_Salt || ''));
+    if (!constantTimeEqual_(oldHash, String(u.Password_Hash || ''))) {
+      return { success: false, error: 'Current password is incorrect.' };
+    }
+
+    const newSalt = Utilities.getUuid().replace(/-/g, '');
+    const newHash = hashPassword_(newPass, newSalt);
+    usersSheet.getRange(idx + 2, 5, 1, 2).setValues([[newSalt, newHash]]);
+
+    logAudit('CHANGE_PASSWORD', 'Users', u.User_ID, 'Admin', `Password changed for user '${u.Username}'`);
+    return { success: true, message: 'Password updated securely!' };
+  } catch (err) {
+    return { success: false, error: err.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getUsersList_() {
+  const ss = getDB();
+  const users = sheetToJSON(ensureUsersSheet_(ss));
+  const safeUsers = users.map(u => ({
+    User_ID: u.User_ID,
+    Username: u.Username,
+    Full_Name: u.Full_Name,
+    Role: u.Role,
+    Status: u.Status,
+    Created_At: u.Created_At,
+    Last_Login: u.Last_Login
+  }));
+  return { success: true, data: safeUsers };
+}
+
+function createUserAccount_(data) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(CONFIG.LOCK_TIMEOUT_MS);
+    const fullName = String((data && data.Full_Name) || '').trim();
+    const username = String((data && data.Username) || '').trim();
+    const password = String((data && data.Password) || '');
+    const role = (data && data.Role === 'Admin') ? 'Admin' : 'Operator';
+
+    if (!fullName) return { success: false, error: 'Full Name is required.' };
+    if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) {
+      return { success: false, error: 'Username must be 3-32 characters (letters, numbers, dot, underscore, hyphen).' };
+    }
+    if (password.length < 6) {
+      return { success: false, error: 'Password must be at least 6 characters long.' };
+    }
+
+    const ss = getDB();
+    const usersSheet = ensureUsersSheet_(ss);
+    const existing = sheetToJSON(usersSheet);
+    if (existing.some(u => String(u.Username).toLowerCase() === username.toLowerCase())) {
+      return { success: false, error: `Username '${username}' already exists.` };
+    }
+
+    const userId = getNextID(usersSheet, 'USR', 1001);
+    const salt = Utilities.getUuid().replace(/-/g, '');
+    const hash = hashPassword_(password, salt);
+    const now = Utilities.formatDate(new Date(), CONFIG.DEFAULT_TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
+
+    usersSheet.appendRow([userId, username, fullName, role, salt, hash, 'Active', now, 'Never']);
+    logAudit('CREATE_USER', 'Users', userId, 'Admin', `Created ${role} user '${username}' (${fullName})`);
+    return { success: true, message: `User '${username}' (${role}) created successfully!` };
+  } catch (err) {
+    return { success: false, error: err.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function toggleUserAccountStatus_(data) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(CONFIG.LOCK_TIMEOUT_MS);
+    const targetId = String((data && data.User_ID) || '').trim();
+    const ss = getDB();
+    const usersSheet = ensureUsersSheet_(ss);
+    const users = sheetToJSON(usersSheet);
+    const idx = users.findIndex(u => u.User_ID === targetId);
+    if (idx === -1) return { success: false, error: 'User not found.' };
+
+    const target = users[idx];
+    if (CURRENT_AUTH_USER && CURRENT_AUTH_USER.User_ID === target.User_ID) {
+      return { success: false, error: 'You cannot disable your own active admin account.' };
+    }
+
+    const newStatus = (String(target.Status).toLowerCase() === 'active') ? 'Disabled' : 'Active';
+    if (newStatus === 'Disabled' && target.Role === 'Admin') {
+      const activeAdmins = users.filter(u => u.Role === 'Admin' && String(u.Status).toLowerCase() === 'active').length;
+      if (activeAdmins <= 1) {
+        return { success: false, error: 'Cannot disable the last active Administrator account.' };
+      }
+    }
+
+    usersSheet.getRange(idx + 2, 7).setValue(newStatus);
+    logAudit('TOGGLE_USER_STATUS', 'Users', targetId, 'Admin', `User '${target.Username}' set to ${newStatus}`);
+    return { success: true, message: `User '${target.Username}' is now ${newStatus}.` };
+  } catch (err) {
+    return { success: false, error: err.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function adminResetUserPassword_(data) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(CONFIG.LOCK_TIMEOUT_MS);
+    const targetId = String((data && data.User_ID) || '').trim();
+    const newPass = String((data && data.NewPassword) || '');
+    if (newPass.length < 6) {
+      return { success: false, error: 'New password must be at least 6 characters long.' };
+    }
+
+    const ss = getDB();
+    const usersSheet = ensureUsersSheet_(ss);
+    const users = sheetToJSON(usersSheet);
+    const idx = users.findIndex(u => u.User_ID === targetId);
+    if (idx === -1) return { success: false, error: 'User not found.' };
+
+    const salt = Utilities.getUuid().replace(/-/g, '');
+    const hash = hashPassword_(newPass, salt);
+    usersSheet.getRange(idx + 2, 5, 1, 2).setValues([[salt, hash]]);
+
+    logAudit('ADMIN_RESET_PASSWORD', 'Users', targetId, 'Admin', `Reset password for '${users[idx].Username}'`);
+    return { success: true, message: `Password reset for '${users[idx].Username}'.` };
+  } catch (err) {
+    return { success: false, error: err.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function revokeAllSessions_() {
+  try {
+    const sessions = getStoredSessions_();
+    const cache = CacheService.getScriptCache();
+    Object.keys(sessions).forEach(tok => {
+      try { cache.remove('AUTH_TOK_' + tok); } catch (e) {}
+    });
+    PropertiesService.getScriptProperties().deleteProperty('NIRMAN_AUTH_SESSIONS');
+    logAudit('REVOKE_ALL_SESSIONS', 'SYSTEM', 'AUTH', 'Admin', 'Revoked all active user sessions');
+    return { success: true, authRequired: true, message: 'All active sessions revoked. Please sign in again.' };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Emergency Owner Recovery Helper (Run ONLY manually from Google Apps Script Editor)
+ */
+function resetAdminPassword(username, newPassword) {
+  if (!username || !newPassword || String(newPassword).length < 6) {
+    throw new Error('Provide a valid username and password of at least 6 characters.');
+  }
+  const ss = getDB();
+  const usersSheet = ensureUsersSheet_(ss);
+  const users = sheetToJSON(usersSheet);
+  const idx = users.findIndex(u => String(u.Username).toLowerCase() === String(username).trim().toLowerCase());
+  if (idx === -1) throw new Error('User not found: ' + username);
+  const salt = Utilities.getUuid().replace(/-/g, '');
+  const hash = hashPassword_(String(newPassword), salt);
+  usersSheet.getRange(idx + 2, 5, 1, 2).setValues([[salt, hash]]);
+  usersSheet.getRange(idx + 2, 7).setValue('Active');
+  clearLoginFailures_(String(username).trim().toLowerCase());
+  Logger.log('Password reset successfully for ' + username);
 }
