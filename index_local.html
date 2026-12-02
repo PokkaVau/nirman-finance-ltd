@@ -1677,6 +1677,23 @@
             </div>
           </form>
 
+          <!-- 3. OUTDATED BACKEND HELPER BOX -->
+          <div id="authOutdatedBox" style="display:none;">
+            <div class="auth-alert auth-alert-info" style="flex-direction:column; gap:0.5rem;">
+              <strong style="color:var(--navy-primary);">Apps Script Backend Update Required</strong>
+              <span style="font-size:0.78rem;">Your connected Google Apps Script deployment is still running an older version of <code>Code.gs</code> without login support.</span>
+              <ol style="margin:0.2rem 0 0 1.1rem; font-size:0.75rem; line-height:1.5;">
+                <li>Paste latest <strong>Code.gs</strong> into Google Apps Script &amp; Save.</li>
+                <li>Click <strong>Deploy &rarr; Manage deployments &rarr; Edit (pencil) &rarr; Version: New version &rarr; Deploy</strong>.</li>
+                <li>Then click <strong>Retry Connection</strong> below (or use Offline Mode).</li>
+              </ol>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.5rem;">
+              <button type="button" class="btn-island btn-island-primary" style="flex:1; justify-content:center; padding:0.65rem 1rem;" onclick="checkInitialAuthState()">Retry Connection</button>
+              <button type="button" class="btn-action-sm" id="authOutdatedOfflineBtn" onclick="clearAuthGasApiUrl()">Use Offline Mode</button>
+            </div>
+          </div>
+
           <!-- Collapsible Cloud API Config for Vercel / External Devices -->
           <div class="auth-cloud-drawer" id="authCloudDrawer">
             <button type="button" class="auth-cloud-toggle" onclick="toggleAuthCloudConfig()">
@@ -3601,6 +3618,9 @@
     }
     if (res && res.success === false) {
       const msg = res.error || res.message || 'Server error occurred';
+      if (String(msg).indexOf('Unknown action:') === 0) {
+        res.outdatedBackend = true;
+      }
       if (state.auth.isAuthenticated) {
         showToast(msg, 'error');
       }
@@ -3613,7 +3633,15 @@
   function callBackend(functionName, args, callback, errorCallback) {
     const payload = { action: functionName, data: args, authToken: getAuthToken() };
 
-    if (state.isGAS && google.script.run.handleApiRequest) {
+    if (state.isGAS) {
+      if (!google.script.run.handleApiRequest) {
+        handleBackendResponse({
+          success: false,
+          outdatedBackend: true,
+          error: 'Google Apps Script backend Code.gs is outdated. Paste latest Code.gs & deploy a New version.'
+        }, callback, errorCallback);
+        return;
+      }
       google.script.run
         .withSuccessHandler(res => handleBackendResponse(res, callback, errorCallback))
         .withFailureHandler(err => {
@@ -3690,6 +3718,9 @@
     const checking = document.getElementById('authCheckingBox');
     const loginForm = document.getElementById('authLoginForm');
     const setupForm = document.getElementById('authSetupForm');
+    const outdatedBox = document.getElementById('authOutdatedBox');
+    const outdatedOfflineBtn = document.getElementById('authOutdatedOfflineBtn');
+    const cloudPanel = document.getElementById('authCloudPanel');
 
     if (app) app.style.display = 'none';
     if (gate) gate.style.display = 'flex';
@@ -3698,6 +3729,11 @@
     if (checking) checking.style.display = (mode === 'checking') ? 'flex' : 'none';
     if (loginForm) loginForm.style.display = (mode === 'login') ? 'block' : 'none';
     if (setupForm) setupForm.style.display = (mode === 'setup') ? 'block' : 'none';
+    if (outdatedBox) outdatedBox.style.display = (mode === 'outdated') ? 'block' : 'none';
+    if (outdatedOfflineBtn) outdatedOfflineBtn.style.display = state.isGAS ? 'none' : 'inline-flex';
+    if (cloudPanel && mode === 'outdated' && !state.isGAS) {
+      cloudPanel.style.display = 'block';
+    }
 
     showAuthError(errorMsg);
   }
@@ -3730,8 +3766,12 @@
       } else {
         showAuthGate('setup');
       }
-    }, errMsg => {
-      showAuthGate('login', errMsg || 'Could not verify server security state.');
+    }, (errMsg, rawRes) => {
+      if ((rawRes && rawRes.outdatedBackend) || String(errMsg || '').indexOf('Unknown action:') === 0) {
+        showAuthGate('outdated', errMsg);
+      } else {
+        showAuthGate('login', errMsg || 'Could not verify server security state.');
+      }
     });
   }
 

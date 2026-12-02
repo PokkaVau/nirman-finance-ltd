@@ -308,6 +308,9 @@
     }
     if (res && res.success === false) {
       const msg = res.error || res.message || 'Server error occurred';
+      if (String(msg).indexOf('Unknown action:') === 0) {
+        res.outdatedBackend = true;
+      }
       if (state.auth.isAuthenticated) {
         showToast(msg, 'error');
       }
@@ -320,7 +323,15 @@
   function callBackend(functionName, args, callback, errorCallback) {
     const payload = { action: functionName, data: args, authToken: getAuthToken() };
 
-    if (state.isGAS && google.script.run.handleApiRequest) {
+    if (state.isGAS) {
+      if (!google.script.run.handleApiRequest) {
+        handleBackendResponse({
+          success: false,
+          outdatedBackend: true,
+          error: 'Google Apps Script backend Code.gs is outdated. Paste latest Code.gs & deploy a New version.'
+        }, callback, errorCallback);
+        return;
+      }
       google.script.run
         .withSuccessHandler(res => handleBackendResponse(res, callback, errorCallback))
         .withFailureHandler(err => {
@@ -397,6 +408,9 @@
     const checking = document.getElementById('authCheckingBox');
     const loginForm = document.getElementById('authLoginForm');
     const setupForm = document.getElementById('authSetupForm');
+    const outdatedBox = document.getElementById('authOutdatedBox');
+    const outdatedOfflineBtn = document.getElementById('authOutdatedOfflineBtn');
+    const cloudPanel = document.getElementById('authCloudPanel');
 
     if (app) app.style.display = 'none';
     if (gate) gate.style.display = 'flex';
@@ -405,6 +419,11 @@
     if (checking) checking.style.display = (mode === 'checking') ? 'flex' : 'none';
     if (loginForm) loginForm.style.display = (mode === 'login') ? 'block' : 'none';
     if (setupForm) setupForm.style.display = (mode === 'setup') ? 'block' : 'none';
+    if (outdatedBox) outdatedBox.style.display = (mode === 'outdated') ? 'block' : 'none';
+    if (outdatedOfflineBtn) outdatedOfflineBtn.style.display = state.isGAS ? 'none' : 'inline-flex';
+    if (cloudPanel && mode === 'outdated' && !state.isGAS) {
+      cloudPanel.style.display = 'block';
+    }
 
     showAuthError(errorMsg);
   }
@@ -437,8 +456,12 @@
       } else {
         showAuthGate('setup');
       }
-    }, errMsg => {
-      showAuthGate('login', errMsg || 'Could not verify server security state.');
+    }, (errMsg, rawRes) => {
+      if ((rawRes && rawRes.outdatedBackend) || String(errMsg || '').indexOf('Unknown action:') === 0) {
+        showAuthGate('outdated', errMsg);
+      } else {
+        showAuthGate('login', errMsg || 'Could not verify server security state.');
+      }
     });
   }
 

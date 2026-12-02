@@ -110,6 +110,23 @@
             </div>
           </form>
 
+          <!-- 3. OUTDATED BACKEND HELPER BOX -->
+          <div id="authOutdatedBox" style="display:none;">
+            <div class="auth-alert auth-alert-info" style="flex-direction:column; gap:0.5rem;">
+              <strong style="color:var(--navy-primary);">Apps Script Backend Update Required</strong>
+              <span style="font-size:0.78rem;">Your connected Google Apps Script deployment is still running an older version of <code>Code.gs</code> without login support.</span>
+              <ol style="margin:0.2rem 0 0 1.1rem; font-size:0.75rem; line-height:1.5;">
+                <li>Paste latest <strong>Code.gs</strong> into Google Apps Script &amp; Save.</li>
+                <li>Click <strong>Deploy &rarr; Manage deployments &rarr; Edit (pencil) &rarr; Version: New version &rarr; Deploy</strong>.</li>
+                <li>Then click <strong>Retry Connection</strong> below (or use Offline Mode).</li>
+              </ol>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.5rem;">
+              <button type="button" class="btn-island btn-island-primary" style="flex:1; justify-content:center; padding:0.65rem 1rem;" onclick="checkInitialAuthState()">Retry Connection</button>
+              <button type="button" class="btn-action-sm" id="authOutdatedOfflineBtn" onclick="clearAuthGasApiUrl()">Use Offline Mode</button>
+            </div>
+          </div>
+
           <!-- Collapsible Cloud API Config for Vercel / External Devices -->
           <div class="auth-cloud-drawer" id="authCloudDrawer">
             <button type="button" class="auth-cloud-toggle" onclick="toggleAuthCloudConfig()">

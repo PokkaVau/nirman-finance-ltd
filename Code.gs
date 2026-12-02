@@ -92,14 +92,14 @@ function doPost(e) {
 function handleApiRequest(payload) {
   try {
     payload = payload || {};
-    const action = payload.action;
+    const action = String(payload.action || '').trim();
     const data = payload.data;
     const token = payload.authToken || '';
 
     // Public Auth & Health Endpoints
     switch (action) {
       case 'ping':
-        return { success: true, message: 'Nirman Finance API online', timestamp: new Date().toISOString() };
+        return { success: true, message: 'Nirman Finance API online', apiVersion: '2.1.0', timestamp: new Date().toISOString() };
       case 'getAuthStatus':
         return getAuthStatus();
       case 'setupInitialAdmin':
@@ -2628,10 +2628,11 @@ function verifySessionToken_(token) {
     return null;
   }
 
-  // Ensure user still exists and remains Active in Google Sheet
+  // Ensure user still exists and remains Active in Google Sheet (read-only)
   try {
     const ss = getDB();
-    const usersSheet = ensureUsersSheet_(ss);
+    const usersSheet = ss.getSheetByName(CONFIG.SHEET_NAMES.USERS);
+    if (!usersSheet) return null;
     const users = sheetToJSON(usersSheet);
     const matched = users.find(u => u.User_ID === session.User_ID || String(u.Username).toLowerCase() === String(session.Username).toLowerCase());
     if (!matched || String(matched.Status).toLowerCase() !== 'active') {
@@ -2671,7 +2672,8 @@ function getAuthStatus() {
       success: true,
       data: {
         hasUsers: users.length > 0,
-        mode: 'GAS'
+        mode: 'GAS',
+        apiVersion: '2.1.0'
       }
     };
   } catch (err) {
